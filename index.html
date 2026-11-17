@@ -2,12 +2,77 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>shan-sindy-portfolio</title>
+
+    <title>Shan Sindy | Software Engineering, Data Engineering &amp; Healthcare Technology</title>
+    <meta
+      name="description"
+      content="Portfolio of Shan Sindy: computer science graduate and pharmacy technician at Vanderbilt University Medical Center, building backend, data and healthcare integration software with Python, FastAPI, PostgreSQL, HL7 v2 and FHIR."
+    />
+    <meta name="author" content="Shan Sindy" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#050b0d" />
+
+    <!-- Open Graph / social sharing.
+         After the first deploy, add og:url, og:image and a canonical link
+         using the final domain (see README, "Before going live"). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Shan Sindy" />
+    <meta property="og:title" content="Shan Sindy | Software Engineering, Data Engineering &amp; Healthcare Technology" />
+    <meta
+      property="og:description"
+      content="Computer science graduate with daily clinical systems experience. Featured work: MediBridge, a healthcare integration platform built with FastAPI, PostgreSQL, HL7 v2 and FHIR."
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Shan Sindy",
+        "email": "mailto:shansindy.tech@gmail.com",
+        "sameAs": ["https://github.com/ShanSindy"],
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Middle Tennessee State University"
+        },
+        "knowsAbout": [
+          "Python",
+          "SQL",
+          "PostgreSQL",
+          "FastAPI",
+          "REST APIs",
+          "React",
+          "TypeScript",
+          "HL7 v2",
+          "FHIR"
+        ]
+      }
+    </script>
+
+    <!-- Dark is the default theme. Apply a saved light preference before
+         first paint to avoid a flash. -->
+    <script>
+      (function () {
+        var light = false
+        try {
+          light = localStorage.getItem('theme') === 'light'
+        } catch (e) {
+          /* storage unavailable: stay on the dark theme */
+        }
+        if (!light) document.documentElement.classList.add('dark')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      Shan Sindy's portfolio needs JavaScript to display. You can reach Shan at
+      shansindy.tech@gmail.com or github.com/ShanSindy.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

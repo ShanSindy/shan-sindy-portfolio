@@ -1,111 +1,217 @@
+@import 'tailwindcss';
+
+/* Class-based dark mode: the `dark` class is set on <html>. Dark is the default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Components use semantic names (bg-canvas, text-ink, border-line, ...) so the
+   theme switches in one place and no component needs `dark:` overrides.
+--------------------------------------------------------------------------- */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --canvas: #f1f7f7;
+  --surface: rgb(255 255 255 / 0.72);
+  --raised: #ffffff;
+  --sunken: #e3eded;
+  --ink: #06171a;
+  --muted: #47606a;
+  --line: rgb(6 70 72 / 0.16);
+  --accent: #0a7a74;
+  --accent-ink: #ffffff;
+  --code: #10282c;
+  --glow: rgb(10 122 116 / 0.22);
+  --glow-soft: rgb(10 122 116 / 0.1);
+  --grid: rgb(6 70 72 / 0.06);
+  color-scheme: light;
+}
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+.dark {
+  --canvas: #050b0d;
+  --surface: rgb(150 255 240 / 0.035);
+  --raised: #0a1518;
+  --sunken: #030709;
+  --ink: #eaf6f5;
+  --muted: #8fa7aa;
+  --line: rgb(94 234 212 / 0.14);
+  --accent: #2de2d0;
+  --accent-ink: #03211e;
+  --code: #cfe9e6;
+  --glow: rgb(45 226 208 / 0.4);
+  --glow-soft: rgb(45 226 208 / 0.09);
+  --grid: rgb(94 234 212 / 0.05);
+  color-scheme: dark;
+}
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-code: var(--code);
+
+  --animate-ring-spin: ring-spin 9s linear infinite;
+  --animate-glow-pulse: glow-pulse 4.5s ease-in-out infinite;
+  --animate-step: step-active 6s linear infinite;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keep anchored sections clear of the sticky header. */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  /* Ambient backdrop: two soft glows and a faint grid that fades out. */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body::before {
+    background:
+      radial-gradient(56rem 38rem at 88% -8%, var(--glow-soft), transparent 62%),
+      radial-gradient(48rem 34rem at -12% 38%, var(--glow-soft), transparent 62%),
+      radial-gradient(52rem 30rem at 60% 110%, var(--glow-soft), transparent 62%);
+  }
+
+  body::after {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 10%, transparent 75%);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+/* ---------------------------------------------------------------------------
+   Reusable surface treatments
+--------------------------------------------------------------------------- */
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Frosted card: translucent fill, hairline border, soft inner highlight. */
+@utility glass {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+/* Border and halo that brighten on hover or keyboard focus. */
+@utility glow-hover {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
 
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  &:hover,
+  &:focus-visible {
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.04),
+      0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent),
+      0 14px 40px -18px var(--glow);
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+/* Accent-tinted gradient text for the hero positioning line. */
+@utility text-glow {
+  color: var(--accent);
+  text-shadow: 0 0 28px var(--glow);
+}
+
+/* Rotating arc that orbits the hero portrait. */
+@utility ring-arc {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0%,
+    var(--accent) 22%,
+    transparent 40%,
+    transparent 55%,
+    var(--accent) 78%,
+    transparent 96%
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
-p {
-  margin: 0;
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* Pipeline steps in the dashboard preview light up one after another. */
+@keyframes step-active {
+  0%,
+  18% {
+    background-color: var(--accent);
+    box-shadow: 0 0 12px var(--glow);
+  }
+  22%,
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* ---------------------------------------------------------------------------
+   Reduced motion: stop looping decoration and make transitions instant.
+   Motion for React is also configured to respect this preference.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }

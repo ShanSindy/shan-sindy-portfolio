@@ -1,75 +1,66 @@
-# React + TypeScript + Vite
+# Shan Sindy — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal portfolio site built with React, TypeScript, Vite and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command           | What it does                                   |
+| ----------------- | ---------------------------------------------- |
+| `npm install`     | Install dependencies                           |
+| `npm run dev`     | Start the dev server with hot reload           |
+| `npm run lint`    | Run ESLint                                     |
+| `npm run build`   | Type-check and build for production to `dist/` |
+| `npm run preview` | Serve the production build locally             |
 
-## React Compiler
+## Editing content
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+All copy lives in `src/data/`, separate from the components:
 
-## Expanding the ESLint configuration
+| File            | Content                                          |
+| --------------- | ------------------------------------------------ |
+| `profile.ts`    | Name, hero text, About paragraphs, contact links |
+| `projects.ts`   | MediBridge case study and the hero sample message |
+| `skills.ts`     | Skill groups by discipline                       |
+| `experience.ts` | Work history, award and education                |
+| `navigation.ts` | Header links                                     |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Keep every statement factual. The MediBridge case study describes what is in
+the public repository, so update `projects.ts` when the project changes.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Adding the resume
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Put the PDF in `src/assets/resume/` (for example `Shan-Sindy-Resume.pdf`).
+The Resume section then shows a download button. With no PDF there, it offers
+the resume by email instead.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+  components/
+    layout/     Header, mobile menu, theme toggle, footer
+    sections/   One component per page section
+    project/    Case study visuals (architecture diagram, message card)
+    ui/         Shared building blocks (Section, ButtonLink, Tag, Icon, Reveal)
+  data/         Site content
+  hooks/        useTheme, useActiveSection
+  index.css     Tailwind import and design tokens (light and dark)
 ```
+
+Colours are defined once as CSS variables in `src/index.css` and exposed to
+Tailwind as semantic names (`bg-canvas`, `text-ink`, `text-accent`, ...), so
+the dark theme needs no per-component overrides.
+
+## Deploying to Vercel
+
+The repository is ready to import into Vercel. `vercel.json` sets the Vite
+build, long-lived caching for hashed assets and basic security headers.
+
+### Before going live
+
+- Add the resume PDF (see above).
+- Once the final domain is known, add to `index.html`:
+  - `<link rel="canonical" href="https://YOUR-DOMAIN/" />`
+  - `<meta property="og:url" content="https://YOUR-DOMAIN/" />`
+  - an `og:image` (1200×630 PNG in `public/`) referenced by absolute URL
+- Add a `Sitemap:` line to `public/robots.txt` if you add a sitemap.
