@@ -1,7 +1,7 @@
 import { ArrowUpRight, Download, ExternalLink, FileText, Mail } from 'lucide-react'
 import type { ComponentType } from 'react'
 import { profile } from '../../data/profile'
-import { resume, resumeRequestHref } from '../../data/resume'
+import { resume } from '../../data/resume'
 import { ButtonLink } from '../ui/ButtonLink'
 import { GitHubIcon } from '../ui/GitHubIcon'
 import { IconTile } from '../ui/IconTile'
@@ -92,27 +92,19 @@ export function Contact() {
                 <div>
                   <h3 className="font-display text-lg font-semibold">Resume</h3>
                   <p className="mt-1 text-sm text-pretty text-muted">
-                    {resume
-                      ? 'Education, experience, skills and MediBridge on one page (PDF).'
-                      : 'Education, experience, skills and MediBridge on one page. I’m happy to send the current PDF by email.'}
+                    Education, experience, skills and MediBridge on one page (PDF).
                   </p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-3">
-                {resume ? (
-                  <>
-                    <ButtonLink href={resume.url} download={resume.fileName} leadingIcon={Download}>
-                      Download resume
-                    </ButtonLink>
-                    <ButtonLink href={resume.url} variant="secondary" external trailingIcon={ExternalLink}>
-                      Open
-                    </ButtonLink>
-                  </>
-                ) : (
-                  <ButtonLink href={resumeRequestHref} leadingIcon={Mail}>
-                    Request my resume
-                  </ButtonLink>
-                )}
+                <ButtonLink href={resume.url} download={resume.fileName} leadingIcon={Download}>
+                  Download resume
+                  <span className="sr-only"> (PDF)</span>
+                </ButtonLink>
+                <ButtonLink href={resume.url} variant="secondary" external trailingIcon={ExternalLink}>
+                  View PDF
+                  <span className="sr-only"> of resume</span>
+                </ButtonLink>
               </div>
             </div>
           </div>

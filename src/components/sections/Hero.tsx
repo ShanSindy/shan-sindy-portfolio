@@ -86,20 +86,10 @@ export function Hero() {
               <ButtonLink href="#projects" trailingIcon={ArrowRight}>
                 View Projects
               </ButtonLink>
-              {resume ? (
-                <ButtonLink
-                  href={resume.url}
-                  download={resume.fileName}
-                  variant="secondary"
-                  leadingIcon={FileText}
-                >
-                  Download Resume
-                </ButtonLink>
-              ) : (
-                <ButtonLink href="#resume" variant="secondary" leadingIcon={FileText}>
-                  Resume
-                </ButtonLink>
-              )}
+              <ButtonLink href={resume.url} variant="secondary" leadingIcon={FileText} external>
+                View Resume
+                <span className="sr-only"> (PDF)</span>
+              </ButtonLink>
               <ButtonLink href="#contact" variant="secondary" leadingIcon={Mail}>
                 Contact Me
               </ButtonLink>

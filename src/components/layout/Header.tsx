@@ -13,9 +13,12 @@ interface HeaderProps {
   onToggleTheme: () => void
 }
 
-const resumeLinkProps = resume
-  ? { href: resume.url, download: resume.fileName }
-  : { href: '#resume' }
+/** Opens the resume PDF in a new tab (the browser viewer offers download). */
+const resumeLinkProps = {
+  href: resume.url,
+  target: '_blank',
+  rel: 'noopener noreferrer',
+} as const
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -108,6 +111,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           >
             <FileText aria-hidden="true" className="size-4" />
             Resume
+            <span className="sr-only"> (PDF, opens in a new tab)</span>
           </a>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
@@ -156,6 +160,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             >
               <FileText aria-hidden="true" className="size-4" />
               Resume
+              <span className="sr-only"> (PDF, opens in a new tab)</span>
             </a>
             <a
               href={profile.github.url}

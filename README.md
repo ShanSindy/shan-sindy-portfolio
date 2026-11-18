@@ -32,9 +32,10 @@ the public repository, so update `projects.ts` when the project changes.
 
 ## Adding the resume
 
-Put the PDF in `src/assets/resume/` (for example `Shan-Sindy-Resume.pdf`).
-The header, hero and Contact section then link straight to the download.
-With no PDF there, they offer the resume by email instead.
+The resume is served from `public/Shan_Sindy_Resume.pdf` at
+`/Shan_Sindy_Resume.pdf`. The header and hero buttons open it in a new tab;
+the Contact section offers both download and view. To update it, replace the
+file and keep the same name. The path is set in `src/data/resume.ts`.
 
 ## Portrait
 
@@ -78,7 +79,6 @@ build, long-lived caching for hashed assets and basic security headers.
 
 ### Before going live
 
-- Add the resume PDF (see above).
 - Once the final domain is known, add to `index.html`:
   - `<link rel="canonical" href="https://YOUR-DOMAIN/" />`
   - `<meta property="og:url" content="https://YOUR-DOMAIN/" />`
