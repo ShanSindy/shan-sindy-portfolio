@@ -1,6 +1,8 @@
 # Shan Sindy — Portfolio
 
-Personal portfolio site built with React, TypeScript, Vite and Tailwind CSS.
+Personal portfolio site built with React, TypeScript, Vite, Tailwind CSS,
+Motion for React and Lucide icons. Dark theme by default, with a light theme
+toggle.
 
 ## Commands
 
@@ -19,7 +21,8 @@ All copy lives in `src/data/`, separate from the components:
 | File            | Content                                          |
 | --------------- | ------------------------------------------------ |
 | `profile.ts`    | Name, hero text, About paragraphs, contact links |
-| `projects.ts`   | MediBridge case study and the hero sample message |
+| `focus.ts`      | Areas of work listed in the About section        |
+| `projects.ts`   | MediBridge showcase, case study, dashboard preview |
 | `skills.ts`     | Skill groups by discipline                       |
 | `experience.ts` | Work history, award and education                |
 | `navigation.ts` | Header links                                     |
@@ -30,26 +33,43 @@ the public repository, so update `projects.ts` when the project changes.
 ## Adding the resume
 
 Put the PDF in `src/assets/resume/` (for example `Shan-Sindy-Resume.pdf`).
-The Resume section then shows a download button. With no PDF there, it offers
-the resume by email instead.
+The header, hero and Contact section then link straight to the download.
+With no PDF there, they offer the resume by email instead.
+
+## Portrait
+
+`src/assets/images/portrait.webp` (720px) and `portrait-360.webp` are cropped
+from the supplied portrait so the site can draw its own animated ring. Replace
+both files to change the photo.
 
 ## Project structure
 
 ```
 src/
   components/
+    hero/       Portrait with glowing ring, orbiting arc, float and pointer parallax
     layout/     Header, mobile menu, theme toggle, footer
+    project/    MediBridge dashboard preview, architecture diagram, case study
     sections/   One component per page section
-    project/    Case study visuals (architecture diagram, message card)
-    ui/         Shared building blocks (Section, ButtonLink, Tag, Icon, Reveal)
+    ui/         Shared building blocks (Section, Reveal, ButtonLink, Tag, IconTile)
   data/         Site content
   hooks/        useTheme, useActiveSection
-  index.css     Tailwind import and design tokens (light and dark)
+  index.css     Tailwind import, design tokens, glass/glow utilities, keyframes
 ```
 
 Colours are defined once as CSS variables in `src/index.css` and exposed to
 Tailwind as semantic names (`bg-canvas`, `text-ink`, `text-accent`, ...), so
-the dark theme needs no per-component overrides.
+the light theme needs no per-component overrides.
+
+## Motion and accessibility
+
+- Animations use Motion for React through `LazyMotion` (smaller bundle).
+- `MotionConfig reducedMotion="user"` and a CSS media query turn off movement,
+  the orbiting ring and the pulsing glows when the visitor's OS asks for
+  reduced motion. Content still appears.
+- The dashboard preview is a drawing, not a screenshot, and is labelled as
+  illustrative. Screen readers get its caption; the case study states the same
+  facts in text.
 
 ## Deploying to Vercel
 

@@ -173,7 +173,7 @@ export const dashboardPreview = {
   },
   pipeline: ['Receive', 'Validate MSH + PID', 'Check control ID', 'Store patient', 'Send ACK'],
   message: [
-    'MSH|^~\&|REGISTRATION|DEMO_CLINIC|MEDIBRIDGE|DEMO|20260114093000||ADT^A04|MSG00001|P|2.5',
+    'MSH|^~\\&|REGISTRATION|DEMO_CLINIC|MEDIBRIDGE|DEMO|20260114093000||ADT^A04|MSG00001|P|2.5',
     'PID|1||MRN-10042||DOE^JANE||19900412|F',
   ],
   ack: 'MSA|AA|MSG00001',

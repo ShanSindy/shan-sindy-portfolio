@@ -1,15 +1,21 @@
+import { ArrowRight, FileText, Menu, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { navItems } from '../../data/navigation'
 import { profile } from '../../data/profile'
+import { resume } from '../../data/resume'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import type { Theme } from '../../hooks/useTheme'
-import { Icon } from '../ui/Icon'
+import { GitHubIcon } from '../ui/GitHubIcon'
 import { ThemeToggle } from './ThemeToggle'
 
 interface HeaderProps {
   theme: Theme
   onToggleTheme: () => void
 }
+
+const resumeLinkProps = resume
+  ? { href: resume.url, download: resume.fileName }
+  : { href: '#resume' }
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -29,7 +35,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         menuButtonRef.current?.focus()
       }
     }
-    const desktop = window.matchMedia('(min-width: 768px)')
+    const desktop = window.matchMedia('(min-width: 1024px)')
     const onBreakpoint = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuOpen(false)
     }
@@ -43,17 +49,23 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
   }, [menuOpen])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <a
           href="#top"
-          className="font-display text-2xl leading-none tracking-tight text-ink"
+          className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
           aria-label={`${profile.name}, back to top`}
         >
-          Shan Sindy<span className="text-accent">.</span>
+          <span
+            aria-hidden="true"
+            className="inline-flex size-8 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 font-mono text-sm text-accent shadow-[0_0_18px_-4px_var(--glow)]"
+          >
+            SS
+          </span>
+          {profile.name}
         </a>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {navItems.map((item) => {
               const active = item.id === activeId
@@ -62,11 +74,17 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
                   <a
                     href={`#${item.id}`}
                     aria-current={active ? 'location' : undefined}
-                    className={`rounded-full px-3 py-2 text-sm transition-colors duration-200 hover:text-ink ${
-                      active ? 'bg-sunken text-ink' : 'text-muted'
+                    className={`relative rounded-lg px-3 py-2 text-sm transition-colors duration-200 hover:text-ink ${
+                      active ? 'text-ink' : 'text-muted'
                     }`}
                   >
                     {item.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-accent shadow-[0_0_10px_var(--glow)] transition-opacity duration-300 ${
+                        active ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
                   </a>
                 </li>
               )
@@ -75,17 +93,37 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={profile.github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub profile (opens in a new tab)"
+            className="glass glow-hover hidden size-10 items-center justify-center rounded-xl text-ink sm:inline-flex"
+          >
+            <GitHubIcon className="size-[18px]" />
+          </a>
+          <a
+            {...resumeLinkProps}
+            className="hidden items-center gap-2 rounded-xl border border-accent/50 bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition duration-200 hover:bg-accent/20 hover:shadow-[0_0_24px_-6px_var(--glow)] sm:inline-flex"
+          >
+            <FileText aria-hidden="true" className="size-4" />
+            Resume
+          </a>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
             ref={menuButtonRef}
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink md:hidden"
+            className="glass inline-flex size-10 items-center justify-center rounded-xl text-ink lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label="Menu"
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <Icon name={menuOpen ? 'close' : 'menu'} className="size-[18px]" />
+            {menuOpen ? (
+              <X aria-hidden="true" className="size-[18px]" />
+            ) : (
+              <Menu aria-hidden="true" className="size-[18px]" />
+            )}
           </button>
         </div>
       </div>
@@ -94,22 +132,42 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         id="mobile-menu"
         aria-label="Primary, mobile"
         hidden={!menuOpen}
-        className="border-t border-line bg-canvas md:hidden"
+        className="border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
       >
-        <ul className="mx-auto max-w-6xl px-5 py-3 sm:px-8">
+        <ul className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
                 aria-current={item.id === activeId ? 'location' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between border-b border-line py-3.5 text-base text-ink last:border-b-0"
+                className="flex items-center justify-between border-b border-line py-3.5 text-base text-ink"
               >
                 {item.label}
-                <Icon name="arrow-right" className="size-4 text-muted" />
+                <ArrowRight aria-hidden="true" className="size-4 text-accent" />
               </a>
             </li>
           ))}
+          <li className="flex gap-3 pt-4 pb-2 sm:hidden">
+            <a
+              {...resumeLinkProps}
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-accent/50 bg-accent/10 px-4 py-2.5 text-sm font-medium text-accent"
+            >
+              <FileText aria-hidden="true" className="size-4" />
+              Resume
+            </a>
+            <a
+              href={profile.github.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glass inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-ink"
+            >
+              <GitHubIcon />
+              GitHub
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

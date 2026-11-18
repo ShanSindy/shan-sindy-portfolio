@@ -1,4 +1,4 @@
-import { ChartColumn, Cloud, CodeXml, Database, HeartPulse } from 'lucide-react'
+import { ChartColumn, CodeXml, HeartPulse, ListChecks, Network, Workflow } from 'lucide-react'
 import type { ComponentType } from 'react'
 
 export interface FocusArea {
@@ -6,11 +6,15 @@ export interface FocusArea {
   icon: ComponentType<{ className?: string }>
 }
 
-/** The entry-level role types Shan is pursuing. Shown in the hero and About. */
+/**
+ * Fields Shan wants to contribute to in a first professional role. Phrased as
+ * areas of work rather than job titles. Shown in the About section.
+ */
 export const focusAreas: FocusArea[] = [
-  { label: 'Software Engineering', icon: CodeXml },
-  { label: 'Data Engineering', icon: Database },
-  { label: 'Healthcare IT', icon: HeartPulse },
-  { label: 'Infrastructure', icon: ChartColumn },
-  { label: 'DevOps', icon: Cloud },
+  { label: 'Healthcare IT & clinical applications', icon: HeartPulse },
+  { label: 'Data engineering & integration', icon: Workflow },
+  { label: 'Information systems', icon: Network },
+  { label: 'Systems analysis', icon: ListChecks },
+  { label: 'Software development', icon: CodeXml },
+  { label: 'Data analytics', icon: ChartColumn },
 ]

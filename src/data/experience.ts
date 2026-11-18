@@ -18,7 +18,7 @@ export interface ExperienceEntry {
 export interface EducationEntry {
   credential: string
   institution?: string
-  date: string
+  date?: string
   status: 'Completed' | 'Planned'
 }
 
@@ -48,8 +48,7 @@ export const experience: ExperienceEntry[] = [
 
 export const education: EducationEntry[] = [
   {
-    credential: 'M.S. Information Systems',
-    date: 'Planned start: January 2027',
+    credential: 'Graduate studies planned — Spring 2027',
     status: 'Planned',
   },
   {

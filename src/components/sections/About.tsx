@@ -1,4 +1,6 @@
+import { focusAreas } from '../../data/focus'
 import { profile } from '../../data/profile'
+import { IconTile } from '../ui/IconTile'
 import { Reveal } from '../ui/Reveal'
 import { Section } from '../ui/Section'
 
@@ -6,9 +8,9 @@ export function About() {
   const { about } = profile
 
   return (
-    <Section id="about" index="01" label="About" heading={about.heading}>
-      <div className="grid gap-12 lg:grid-cols-12">
-        <Reveal className="space-y-5 text-lg text-pretty text-muted lg:col-span-7">
+    <Section id="about" label="About me" heading={about.heading}>
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
+        <Reveal className="max-w-2xl space-y-5 text-base text-pretty text-muted sm:text-lg lg:col-span-7">
           {about.paragraphs.map((paragraph, i) => (
             <p key={i} className={i === 0 ? 'text-ink' : undefined}>
               {paragraph}
@@ -16,21 +18,28 @@ export function About() {
           ))}
         </Reveal>
 
-        <Reveal delay={100} className="lg:col-span-4 lg:col-start-9">
-          <div className="rounded-2xl border border-line bg-surface p-6">
-            <h3 className="font-mono text-xs tracking-[0.18em] text-accent uppercase">
-              {about.interestsHeading}
+        <div className="lg:col-span-5">
+          <Reveal delay={80}>
+            <h3 className="font-mono text-xs tracking-[0.2em] text-muted uppercase">
+              Where I want to contribute
             </h3>
-            <p className="mt-3 text-sm text-muted">{about.interestsNote}</p>
-            <ul className="mt-4 divide-y divide-line border-t border-line">
-              {about.interests.map((interest) => (
-                <li key={interest} className="py-3 font-display text-2xl leading-tight">
-                  {interest}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
+          </Reveal>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {focusAreas.map(({ label, icon }, i) => (
+              <li key={label}>
+                <Reveal
+                  delay={120 + i * 60}
+                  className="glass glow-hover flex h-full items-center gap-3 rounded-2xl p-3.5 sm:p-4"
+                >
+                  <IconTile icon={icon} />
+                  <span className="min-w-0 font-display text-[15px] leading-snug font-medium">
+                    {label}
+                  </span>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </Section>
   )

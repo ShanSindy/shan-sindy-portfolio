@@ -31,7 +31,7 @@ export function Section({ id, label, heading, intro, children, className = '' }:
 
   return (
     <section id={id} aria-labelledby={headingId} className={`py-16 sm:py-24 ${className}`}>
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <Eyebrow>{label}</Eyebrow>
           <h2

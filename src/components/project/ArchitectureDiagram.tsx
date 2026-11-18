@@ -6,7 +6,7 @@ interface NodeProps {
 
 function Node({ kicker, title, detail }: NodeProps) {
   return (
-    <div className="rounded-xl border border-line bg-canvas p-4">
+    <div className="rounded-xl border border-line bg-sunken/50 p-4">
       <p className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">{kicker}</p>
       <p className="mt-1.5 text-sm font-medium text-ink">{title}</p>
       <p className="mt-1 font-mono text-xs leading-5 text-muted">{detail}</p>
@@ -17,9 +17,9 @@ function Node({ kicker, title, detail }: NodeProps) {
 function Connector({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center py-1" aria-hidden="true">
-      <span className="h-4 w-px bg-line" />
+      <span className="h-4 w-px bg-gradient-to-b from-transparent to-accent/60" />
       <span className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">{label}</span>
-      <span className="h-4 w-px bg-line" />
+      <span className="h-4 w-px bg-gradient-to-b from-accent/60 to-transparent" />
     </div>
   )
 }
@@ -30,8 +30,8 @@ function Connector({ label }: { label: string }) {
  */
 export function ArchitectureDiagram() {
   return (
-    <figure className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <figcaption className="font-mono text-xs tracking-[0.18em] text-muted uppercase">
+    <figure className="glass rounded-2xl p-5 sm:p-6">
+      <figcaption className="font-mono text-xs tracking-[0.2em] text-muted uppercase">
         Architecture
       </figcaption>
 
@@ -44,7 +44,7 @@ export function ArchitectureDiagram() {
 
         <Connector label="HTTPS · JSON · HL7" />
 
-        <div className="rounded-xl border border-accent/40 bg-accent/5 p-4">
+        <div className="rounded-xl border border-accent/40 bg-accent/10 p-4 shadow-[0_0_30px_-12px_var(--glow)]">
           <p className="font-mono text-[11px] tracking-[0.14em] text-accent uppercase">Service</p>
           <p className="mt-1.5 text-sm font-medium text-ink">FastAPI application</p>
           <ul className="mt-3 flex flex-wrap gap-2 font-mono text-xs text-ink">
@@ -56,7 +56,7 @@ export function ArchitectureDiagram() {
               'FHIR mapping',
               'Audit logging',
             ].map((item) => (
-              <li key={item} className="rounded-md border border-line bg-surface px-2 py-1">
+              <li key={item} className="rounded-md border border-line bg-canvas/50 px-2 py-1">
                 {item}
               </li>
             ))}
