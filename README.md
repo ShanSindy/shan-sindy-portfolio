@@ -84,3 +84,18 @@ build, long-lived caching for hashed assets and basic security headers.
   - `<meta property="og:url" content="https://YOUR-DOMAIN/" />`
   - an `og:image` (1200×630 PNG in `public/`) referenced by absolute URL
 - Add a `Sitemap:` line to `public/robots.txt` if you add a sitemap.
+
+## Contributing
+
+This repository is maintained as a personal portfolio project.
+
+For changes or improvements:
+
+1. Create a descriptive feature branch from `main`.
+2. Make and test your changes locally.
+3. Run `npm run lint` and `npm run build`.
+4. Open a pull request describing the changes.
+5. Review the changes before merging into `main`.
+
+This workflow helps keep the main branch stable while allowing
+new features and improvements to be developed independently.
