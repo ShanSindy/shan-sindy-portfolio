@@ -5,6 +5,7 @@ import type { PointerEvent } from 'react'
 import { profile } from '../../data/profile'
 import { resume } from '../../data/resume'
 import { Portrait } from '../hero/Portrait'
+import { SkylineBackdrop } from '../hero/SkylineBackdrop'
 import { ButtonLink } from '../ui/ButtonLink'
 
 const ease = [0.2, 0.7, 0.2, 1] as const
@@ -51,7 +52,7 @@ export function Hero() {
       aria-labelledby="hero-heading"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className="relative overflow-x-clip"
+      className="relative isolate overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 lg:pt-28 lg:pb-24 xl:pt-32">
         <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-12">
@@ -106,19 +107,37 @@ export function Hero() {
           </m.div>
         </div>
 
-        <m.dl
-          {...enter(6)}
-          className="glass mt-16 grid gap-px overflow-hidden rounded-2xl sm:grid-cols-2 lg:mt-24 lg:grid-cols-4"
-        >
-          {facts.map((fact) => (
-            <div key={fact.label} className="px-5 py-4 sm:px-6 sm:py-5">
-              <dt className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase">
-                {fact.label}
-              </dt>
-              <dd className="mt-1.5 text-sm text-pretty text-ink">{fact.value}</dd>
-            </div>
-          ))}
-        </m.dl>
+        <div className="relative mt-48 sm:mt-56 lg:mt-44 xl:mt-40">
+          {/* Nashville skyline, behind all hero content (-z-10 inside the
+              isolated section). Mobile and tablet: a 3:1 band rising from
+              behind the facts strip, centred on the AT&T Building (57.3%
+              across the image). Desktop: centred, up to 1320px wide, shifted
+              down by 17% of its own height so the riverbank (79% down the
+              image) sits just above the strip and the water stays behind it. */}
+          <m.div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[calc(100%-3rem)] left-1/2 -z-10 aspect-[3/1] h-[240px] -translate-x-[57.3%] opacity-90 [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_86%,transparent),linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] sm:h-[300px] lg:bottom-full lg:h-auto lg:w-screen lg:max-w-[1320px] lg:-translate-x-1/2 lg:translate-y-[17%]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.9 }}
+            transition={{ duration: 1.2, delay: 0.3, ease }}
+          >
+            <SkylineBackdrop sizes="(min-width: 1024px) min(100vw, 1320px), (min-width: 640px) 900px, 720px" />
+          </m.div>
+
+          <m.dl
+            {...enter(6)}
+            className="glass grid gap-px overflow-hidden rounded-2xl bg-canvas/80 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {facts.map((fact) => (
+              <div key={fact.label} className="px-5 py-4 sm:px-6 sm:py-5">
+                <dt className="font-mono text-[11px] tracking-[0.2em] text-accent uppercase">
+                  {fact.label}
+                </dt>
+                <dd className="mt-1.5 text-sm text-pretty text-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </m.dl>
+        </div>
       </div>
     </section>
   )
