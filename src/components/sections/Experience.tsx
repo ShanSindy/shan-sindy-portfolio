@@ -3,6 +3,7 @@ import { experience } from '../../data/experience'
 import { IconTile } from '../ui/IconTile'
 import { Reveal } from '../ui/Reveal'
 import { Section } from '../ui/Section'
+import { Tag } from '../ui/Tag'
 
 export function Experience() {
   return (
@@ -32,6 +33,10 @@ export function Experience() {
                 </p>
               </div>
 
+              {entry.summary && (
+                <p className="mt-4 text-sm text-pretty text-muted">{entry.summary}</p>
+              )}
+
               {entry.points.length > 0 && (
                 <ul className="mt-4 space-y-2 text-sm text-ink">
                   {entry.points.map((point) => (
@@ -41,6 +46,16 @@ export function Experience() {
                         className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-accent"
                       />
                       <span className="text-pretty">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {entry.tags && entry.tags.length > 0 && (
+                <ul aria-label={`Skills used at ${entry.organization}`} className="mt-5 flex flex-wrap gap-2">
+                  {entry.tags.map((tag) => (
+                    <li key={tag}>
+                      <Tag>{tag}</Tag>
                     </li>
                   ))}
                 </ul>

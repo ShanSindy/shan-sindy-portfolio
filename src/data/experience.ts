@@ -1,7 +1,8 @@
 /**
  * Experience and education.
- * Add `points` only for things that are true and that you are happy to
- * discuss in an interview. An entry with no points renders as a compact row.
+ * Add `summary`, `points` and `tags` only for things that are true and that
+ * you are happy to discuss in an interview. Optional fields that are left out
+ * render nothing.
  */
 
 export interface ExperienceEntry {
@@ -11,7 +12,11 @@ export interface ExperienceEntry {
   /** Machine-readable start for <time>, e.g. 2026-01 */
   start: string
   current?: boolean
+  /** Optional one-sentence summary shown under the role. */
+  summary?: string
   points: string[]
+  /** Optional short, non-interactive skill tags. */
+  tags?: string[]
   award?: { title: string; date: string }
 }
 
@@ -40,9 +45,22 @@ export const experience: ExperienceEntry[] = [
     organization: 'Metropolis Technologies',
     period: 'November 2023 – August 2025',
     start: '2023-11',
-    // TODO(Shan): add one or two factual points about this role
-    // (team size, responsibilities) if you would like more detail here.
-    points: [],
+    summary:
+      'Led technology-enabled parking operations, combining transaction data auditing, financial reconciliation, technical troubleshooting, and team leadership to support accurate records and reliable daily operations.',
+    points: [
+      'Conducted overnight audits, verifying financial and transaction totals, reconciling them against payment reports, reviewing transaction dashboards, and using spreadsheets to verify data accuracy.',
+      'Investigated and corrected transaction discrepancies across software systems and portals, escalated unresolved issues, prepared overnight audit reports, and contributed to operational reports.',
+      'Troubleshot parking systems and digital payment issues, resolving customer-facing technology problems and handling escalated customer issues.',
+      'Supervised daily operations, trained new employees, delegated responsibilities, and coordinated team workflows.',
+    ],
+    tags: [
+      'Data Auditing',
+      'Transaction Reconciliation',
+      'Data Integrity',
+      'Operational Reporting',
+      'Technical Troubleshooting',
+      'Team Leadership',
+    ],
   },
 ]
 
