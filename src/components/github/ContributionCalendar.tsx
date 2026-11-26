@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ContributionData, ContributionDay, ContributionLevel } from '../../lib/github'
 
 /* Geometry in SVG units. The SVG scales to its container. */
@@ -87,10 +87,17 @@ export function ContributionCalendar({ data }: ContributionCalendarProps) {
   const height = TOP + 7 * STEP - GAP
   const summary = `${plural(data.total, 'contribution')} in the last year`
 
-  // On narrow screens the calendar scrolls sideways: start at the latest week.
-  useEffect(() => {
+  // On narrow screens the calendar scrolls sideways. It starts at the latest
+  // week, and a refresh keeps it there only if the visitor hasn't scrolled
+  // back through earlier weeks, so a refresh never undoes their scrolling.
+  const pinnedToEnd = useRef(true)
+  const onScroll = () => {
     const el = scrollRef.current
-    if (el) el.scrollLeft = el.scrollWidth
+    if (el) pinnedToEnd.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+  }
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (el && pinnedToEnd.current) el.scrollLeft = el.scrollWidth
   }, [weeks])
 
   return (
@@ -101,6 +108,7 @@ export function ContributionCalendar({ data }: ContributionCalendarProps) {
 
       <div
         ref={scrollRef}
+        onScroll={onScroll}
         tabIndex={0}
         role="region"
         aria-label="Contribution calendar (scrolls sideways on small screens)"

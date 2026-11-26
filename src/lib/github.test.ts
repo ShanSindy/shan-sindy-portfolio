@@ -98,19 +98,30 @@ describe('parseContributions', () => {
     expect(() => parseContributions({ total: { lastYear: 0 }, contributions: [] })).toThrow('No contribution days')
   })
 
-  // Pending (ENG-10): the parser does not yet check counts or date order. These
-  // describe the desired future behaviour and are skipped until it is fixed.
-  it.skip('PENDING ENG-10a: should reject a negative contribution count', () => {
+  it('ENG-10a: rejects a negative contribution count', () => {
     const json = { total: { lastYear: 0 }, contributions: [{ date: '2026-11-20', count: -1, level: 0 }] }
     expect(() => parseContributions(json)).toThrow('Unexpected contribution day')
   })
 
-  it.skip('PENDING ENG-10b: should reject a fractional contribution count', () => {
+  it('ENG-10b: rejects a fractional contribution count', () => {
     const json = { total: { lastYear: 1 }, contributions: [{ date: '2026-11-20', count: 1.5, level: 1 }] }
     expect(() => parseContributions(json)).toThrow('Unexpected contribution day')
   })
 
-  it.skip('PENDING ENG-10c: should return days in date order (or reject unsorted days)', () => {
+  it.each([
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+  ])('rejects a count of %s', (_label, count) => {
+    const json = { total: { lastYear: 1 }, contributions: [{ date: '2026-11-20', count, level: 1 }] }
+    expect(() => parseContributions(json)).toThrow('Unexpected contribution day')
+  })
+
+  it('accepts a count of zero', () => {
+    const json = { total: { lastYear: 0 }, contributions: [{ date: '2026-11-20', count: 0, level: 0 }] }
+    expect(parseContributions(json).days[0].count).toBe(0)
+  })
+
+  it('ENG-10c: returns days in date order (or rejects unsorted days)', () => {
     const json = {
       total: { lastYear: 2 },
       contributions: [
@@ -120,6 +131,20 @@ describe('parseContributions', () => {
     }
     const dates = parseContributions(json).days.map((d) => d.date)
     expect(dates).toEqual(['2026-11-20', '2026-11-21'])
+  })
+
+  it('does not reorder or change the input when sorting', () => {
+    const contributions = [
+      { date: '2026-11-22', count: 3, level: 3 },
+      { date: '2026-11-20', count: 1, level: 1 },
+      { date: '2026-11-21', count: 2, level: 2 },
+    ]
+    const before = structuredClone(contributions)
+
+    const { days } = parseContributions({ total: { lastYear: 6 }, contributions })
+
+    expect(days.map((d) => d.count)).toEqual([1, 2, 3])
+    expect(contributions).toEqual(before)
   })
 })
 
@@ -316,17 +341,57 @@ describe('loadContributions', () => {
     await expect(loadContributions()).rejects.toThrow('Unexpected contribution data')
   })
 
-  // Pending observations: current behaviour differs from what is desired.
-  it.skip('PENDING OBS-1: should request again after a response with an unexpected shape', async () => {
+  it('OBS-1: requests again after a response with an unexpected shape', async () => {
     const fetchMock = mockFetch(async () => jsonResponse({ unexpected: true }))
     const { loadContributions } = await freshModule()
 
     await expect(loadContributions()).rejects.toThrow('Unexpected contribution data')
     fetchMock.mockImplementation(async () => jsonResponse(validPayload()))
     await expect(loadContributions()).resolves.toMatchObject({ total: 3 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it.skip('PENDING OBS-2: a failing older request should not evict a newer cached one', async () => {
+  it('requests again after a response that is not valid JSON', async () => {
+    const fetchMock = mockFetch(async () => new Response('not json', { status: 200 }))
+    const { loadContributions } = await freshModule()
+
+    await expect(loadContributions()).rejects.toThrow(SyntaxError)
+    fetchMock.mockImplementation(async () => jsonResponse(validPayload()))
+    await expect(loadContributions()).resolves.toMatchObject({ total: 3 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('caches the parsed result, so a later call returns the same object', async () => {
+    mockFetch(async () => jsonResponse(validPayload()))
+    const { loadContributions } = await freshModule()
+
+    const first = await loadContributions()
+
+    expect(await loadContributions()).toBe(first)
+  })
+
+  it('keeps the newer request when an older one succeeds late', async () => {
+    let finishFirst: (response: Response) => void = () => {}
+    const fetchMock = mockFetch(() => {
+      if (fetchMock.mock.calls.length === 1) {
+        return new Promise<Response>((resolve) => {
+          finishFirst = resolve
+        })
+      }
+      return Promise.resolve(jsonResponse(contributionsPayload(run('2026-11-20', [5]), 5)))
+    })
+    const { loadContributions } = await freshModule()
+
+    const older = loadContributions()
+    const newer = await loadContributions(true)
+    finishFirst(jsonResponse(validPayload()))
+    await older
+
+    expect(await loadContributions()).toBe(newer)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('OBS-2: a failing older request does not evict a newer cached one', async () => {
     let failFirst: (reason: Error) => void = () => {}
     const fetchMock = mockFetch(() => {
       if (fetchMock.mock.calls.length === 1) {
@@ -339,11 +404,11 @@ describe('loadContributions', () => {
     const { loadContributions } = await freshModule()
 
     const older = loadContributions()
-    await loadContributions(true)
+    const newer = await loadContributions(true)
     failFirst(new TypeError('Failed to fetch'))
     await expect(older).rejects.toThrow('Failed to fetch')
 
-    await loadContributions()
+    expect(await loadContributions()).toBe(newer)
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
@@ -382,6 +447,38 @@ describe('loadFeaturedRepos', () => {
     const names = (await loadFeaturedRepos()).map((r) => r.name)
 
     expect(names).toEqual(['recent', 'mid', 'old'])
+  })
+
+  it('shares one request between callers', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse([repo()]))
+    const { loadFeaturedRepos } = await freshModule()
+
+    const [first, second] = await Promise.all([loadFeaturedRepos(), loadFeaturedRepos()])
+
+    expect(second).toBe(first)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('tries again after a rate limit, revalidating when fresh data is asked for', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse({ message: 'API rate limit exceeded' }, 403))
+    const { loadFeaturedRepos } = await freshModule()
+
+    await expect(loadFeaturedRepos()).rejects.toThrow('Request failed with status 403')
+    fetchMock.mockImplementation(async () => jsonResponse([repo({ name: 'alpha' })]))
+
+    expect((await loadFeaturedRepos(true)).map((r) => r.name)).toEqual(['alpha'])
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-cache' })
+  })
+
+  it('requests again after a response with an unexpected shape', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse({ message: 'Not Found' }))
+    const { loadFeaturedRepos } = await freshModule()
+
+    await expect(loadFeaturedRepos()).rejects.toThrow('Unexpected repository data')
+    fetchMock.mockImplementation(async () => jsonResponse([repo({ name: 'alpha' })]))
+    await expect(loadFeaturedRepos()).resolves.toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it.each([403, 429])('rejects when GitHub rate limits the request (%i)', async (status) => {

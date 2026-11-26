@@ -31,28 +31,35 @@ export interface Repo {
 /* ---------------------------------------------------------------------------
    Fetching
    One request per URL until a refresh is asked for: results are shared
-   between components and React StrictMode's double effects. A failed request
-   is forgotten so the next attempt starts fresh.
+   between components and React StrictMode's double effects. The cached
+   promise includes validation, so a request that fails for any reason
+   (network, HTTP status, invalid JSON or unexpected data) is forgotten and
+   the next attempt starts fresh. A failure only removes its own entry, never
+   a newer request that has replaced it.
 --------------------------------------------------------------------------- */
 
 const TIMEOUT_MS = 10_000
 const requests = new Map<string, Promise<unknown>>()
 
-function getJson(url: string, accept: string, fresh = false): Promise<unknown> {
-  let request = fresh ? undefined : requests.get(url)
-  if (!request) {
-    request = fetch(url, {
-      headers: { Accept: accept },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      // A refresh revalidates instead of reusing the browser's cached copy.
-      cache: fresh ? 'no-cache' : 'default',
-    }).then((response) => {
+function getParsed<T>(url: string, accept: string, parse: (json: unknown) => T, fresh = false): Promise<T> {
+  const cached = fresh ? undefined : (requests.get(url) as Promise<T> | undefined)
+  if (cached) return cached
+
+  const request = fetch(url, {
+    headers: { Accept: accept },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    // A refresh revalidates instead of reusing the browser's cached copy.
+    cache: fresh ? 'no-cache' : 'default',
+  })
+    .then((response) => {
       if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
       return response.json() as Promise<unknown>
     })
-    request.catch(() => requests.delete(url))
-    requests.set(url, request)
-  }
+    .then(parse)
+  request.catch(() => {
+    if (requests.get(url) === request) requests.delete(url)
+  })
+  requests.set(url, request)
   return request
 }
 
@@ -76,6 +83,8 @@ export function parseContributions(json: unknown): ContributionData {
       typeof item.date !== 'string' ||
       !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
       typeof item.count !== 'number' ||
+      !Number.isInteger(item.count) ||
+      item.count < 0 ||
       typeof item.level !== 'number' ||
       ![0, 1, 2, 3, 4].includes(item.level)
     ) {
@@ -84,6 +93,8 @@ export function parseContributions(json: unknown): ContributionData {
     return { date: item.date, count: item.count, level: item.level as ContributionLevel }
   })
   if (days.length === 0) throw new Error('No contribution days')
+  // Chronological order (a new array, so the input is never changed).
+  days.sort((a, b) => a.date.localeCompare(b.date))
   return { total, days }
 }
 
@@ -125,11 +136,11 @@ export function pickFeatured(repos: Repo[]): Repo[] {
 --------------------------------------------------------------------------- */
 
 export function loadContributions(fresh = false): Promise<ContributionData> {
-  return getJson(github.contributionsUrl, 'application/json', fresh).then(parseContributions)
+  return getParsed(github.contributionsUrl, 'application/json', parseContributions, fresh)
 }
 
-export function loadFeaturedRepos(): Promise<Repo[]> {
-  return getJson(github.reposUrl, 'application/vnd.github+json')
-    .then(parseRepos)
-    .then(pickFeatured)
+const parseFeatured = (json: unknown) => pickFeatured(parseRepos(json))
+
+export function loadFeaturedRepos(fresh = false): Promise<Repo[]> {
+  return getParsed(github.reposUrl, 'application/vnd.github+json', parseFeatured, fresh)
 }
