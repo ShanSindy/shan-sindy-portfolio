@@ -22,15 +22,21 @@ const resumeLinkProps = {
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   const sectionIds = useMemo(() => navItems.map((item) => item.id), [])
   const activeId = useActiveSection(sectionIds)
 
   // While the mobile menu is open: Escape closes it and returns focus to the
-  // button, and widening the window past the breakpoint closes it.
+  // button; moving focus or pressing outside the header closes it, so focus
+  // never sits on content hidden behind the menu; and widening the window
+  // past the breakpoint closes it.
   useEffect(() => {
     if (!menuOpen) return
+
+    const isOutside = (target: EventTarget | null) =>
+      target instanceof Node && !headerRef.current?.contains(target)
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -38,21 +44,31 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         menuButtonRef.current?.focus()
       }
     }
+    const onFocusIn = (event: FocusEvent) => {
+      if (isOutside(event.target)) setMenuOpen(false)
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (isOutside(event.target)) setMenuOpen(false)
+    }
     const desktop = window.matchMedia('(min-width: 1024px)')
     const onBreakpoint = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuOpen(false)
     }
 
     document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('pointerdown', onPointerDown)
     desktop.addEventListener('change', onBreakpoint)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('pointerdown', onPointerDown)
       desktop.removeEventListener('change', onBreakpoint)
     }
   }, [menuOpen])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <a
           href="#top"
@@ -136,7 +152,9 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         id="mobile-menu"
         aria-label="Primary, mobile"
         hidden={!menuOpen}
-        className="border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
+        // Fits below the 4rem header bar (plus its 1px border) and scrolls
+        // inside itself on short screens, so every link stays reachable.
+        className="max-h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
       >
         <ul className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
           {navItems.map((item) => (
