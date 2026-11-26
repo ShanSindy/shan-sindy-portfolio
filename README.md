@@ -6,13 +6,44 @@ toggle.
 
 ## Commands
 
-| Command           | What it does                                   |
-| ----------------- | ---------------------------------------------- |
-| `npm install`     | Install dependencies                           |
-| `npm run dev`     | Start the dev server with hot reload           |
-| `npm run lint`    | Run ESLint                                     |
-| `npm run build`   | Type-check and build for production to `dist/` |
-| `npm run preview` | Serve the production build locally             |
+| Command                 | What it does                                              |
+| ----------------------- | --------------------------------------------------------- |
+| `npm install`           | Install dependencies                                      |
+| `npm run dev`           | Start the dev server with hot reload                      |
+| `npm run lint`          | Run ESLint                                                |
+| `npm test`              | Run the unit tests once                                   |
+| `npm run test:watch`    | Re-run the unit tests on every change                     |
+| `npm run test:coverage` | Run the unit tests and report coverage to `coverage/`     |
+| `npm run test:tz`       | Run the unit tests in UTC, Chicago and Auckland time      |
+| `npm run build`         | Type-check and build for production to `dist/`            |
+| `npm run preview`       | Serve the production build locally                        |
+
+On Windows PowerShell, use `npm.cmd` in place of `npm` (for example,
+`npm.cmd test`) if script execution is restricted.
+
+## Testing
+
+Unit tests use [Vitest](https://vitest.dev/) and live next to the code they
+test, as `src/lib/*.test.ts`. They cover the GitHub Activity logic:
+contribution streaks, the current-year total, parsing and checking the
+contribution and repository data, and the data loaders.
+
+- Tests never use the network. `fetch` is replaced with a mock in every test,
+  and any request a test has not mocked fails it.
+- Dates are fixed in each test, so results do not depend on when the tests run.
+- GitHub's contribution calendar uses UTC dates. `npm run test:tz` runs the
+  whole suite in separate processes in UTC, `America/Chicago` and
+  `Pacific/Auckland`, and each run checks that it really used that zone.
+  CI runs this command.
+- Coverage is measured for `src/lib/` only (the data and calculation modules),
+  not for the React components. The coverage run fails below 90%.
+- Skipped tests labelled `PENDING` describe known gaps that have not been
+  fixed yet. Remove `.skip` when fixing one. The time-zone check is also
+  skipped in a plain `npm test`; it runs only under `npm run test:tz`.
+- On Windows, if every test file fails with "Vitest failed to find the
+  runner", the terminal's path probably starts with a lowercase `c:\`.
+  `cd` into the repository again using an uppercase drive letter (`C:\`)
+  and re-run. `npm run test:tz` handles this itself.
 
 ## Editing content
 
@@ -93,7 +124,7 @@ For changes or improvements:
 
 1. Create a descriptive feature branch from `main`.
 2. Make and test your changes locally.
-3. Run `npm run lint` and `npm run build`.
+3. Run `npm run lint`, `npm test` and `npm run build`.
 4. Open a pull request describing the changes.
 5. Review the changes before merging into `main`.
 

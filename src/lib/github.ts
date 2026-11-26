@@ -63,7 +63,7 @@ function getJson(url: string, accept: string, fresh = false): Promise<unknown> {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-function parseContributions(json: unknown): ContributionData {
+export function parseContributions(json: unknown): ContributionData {
   if (!isRecord(json) || !isRecord(json.total) || !Array.isArray(json.contributions)) {
     throw new Error('Unexpected contribution data')
   }
@@ -87,7 +87,7 @@ function parseContributions(json: unknown): ContributionData {
   return { total, days }
 }
 
-function parseRepos(json: unknown): Repo[] {
+export function parseRepos(json: unknown): Repo[] {
   if (!Array.isArray(json)) throw new Error('Unexpected repository data')
   return json.flatMap((item): Repo[] => {
     if (!isRecord(item) || typeof item.name !== 'string' || typeof item.html_url !== 'string') return []
@@ -109,7 +109,7 @@ function parseRepos(json: unknown): Repo[] {
 }
 
 /** Priority repositories first, then the most recently pushed. */
-function pickFeatured(repos: Repo[]): Repo[] {
+export function pickFeatured(repos: Repo[]): Repo[] {
   const priority = github.priorityRepos.map((name) => name.toLowerCase())
   const rank = (repo: Repo) => {
     const index = priority.indexOf(repo.name.toLowerCase())
