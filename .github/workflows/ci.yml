@@ -42,7 +42,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # Runs the unit tests three times: in UTC, Chicago and Auckland time.
+      # Runs the unit tests three times: in UTC (with coverage thresholds),
+      # Chicago and Auckland time.
       - name: Unit tests
         run: npm run test:tz
 

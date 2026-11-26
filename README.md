@@ -29,21 +29,22 @@ contribution streaks, the current-year total, parsing and checking the
 contribution and repository data, and the data loaders.
 
 - Tests never use the network. `fetch` is replaced with a mock in every test,
-  and any request a test has not mocked fails it.
+  and any request a test has not mocked fails it, even if the code under test
+  catches the error.
 - Dates are fixed in each test, so results do not depend on when the tests run.
 - GitHub's contribution calendar uses UTC dates. `npm run test:tz` runs the
   whole suite in separate processes in UTC, `America/Chicago` and
   `Pacific/Auckland`, and each run checks that it really used that zone.
   CI runs this command.
 - Coverage is measured for `src/lib/` only (the data and calculation modules),
-  not for the React components. The coverage run fails below 90%.
+  not for the React components. A coverage run fails below 90%. The UTC run
+  of `npm run test:tz` measures coverage too, so CI enforces this.
 - Skipped tests labelled `PENDING` describe known gaps that have not been
   fixed yet. Remove `.skip` when fixing one. The time-zone check is also
   skipped in a plain `npm test`; it runs only under `npm run test:tz`.
-- On Windows, if every test file fails with "Vitest failed to find the
-  runner", the terminal's path probably starts with a lowercase `c:\`.
-  `cd` into the repository again using an uppercase drive letter (`C:\`)
-  and re-run. `npm run test:tz` handles this itself.
+- The test scripts start Vitest through `scripts/vitest.mjs`, which uses an
+  uppercase drive letter on Windows. Vitest fails ("failed to find the
+  runner") if its paths start with a lowercase `c:\`, which some terminals use.
 
 ## Editing content
 

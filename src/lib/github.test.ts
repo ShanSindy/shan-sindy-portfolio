@@ -24,6 +24,9 @@ const validPayload = () => contributionsPayload(run('2026-11-20', [0, 2, 1]), 3)
 describe('test environment', () => {
   it('fails any fetch that a test has not stubbed', () => {
     expect(() => fetch('https://example.com/')).toThrow('Unexpected network request in unit test')
+    expect(fetch).toHaveBeenCalledTimes(1)
+    // This attempt is intentional; clear it so the after-test check passes.
+    vi.mocked(fetch).mockClear()
   })
 })
 
