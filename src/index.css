@@ -16,7 +16,8 @@
   --ink: #06171a;
   --muted: #47606a;
   --line: rgb(6 70 72 / 0.16);
-  --accent: #0a7a74;
+  /* Dark enough for small text to reach 4.5:1 on the accent-tinted surfaces. */
+  --accent: #086b66;
   --accent-ink: #ffffff;
   --code: #10282c;
   --glow: rgb(10 122 116 / 0.22);
