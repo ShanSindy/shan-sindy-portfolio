@@ -1,4 +1,4 @@
-# Continuous integration: lint and build every pull request into main, and
+# Continuous integration: lint, unit test and build every pull request into main, and
 # main itself after a merge. Validation only; nothing is deployed or published.
 name: CI
 
@@ -41,6 +41,11 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      # Runs the unit tests three times: in UTC (with coverage thresholds),
+      # Chicago and Auckland time.
+      - name: Unit tests
+        run: npm run test:tz
 
       - name: Build
         run: npm run build

@@ -1,0 +1,85 @@
+import { describe, expect, it, vi } from 'vitest'
+import { at, day, run } from '../test/fixtures'
+import { computeYearTotal } from './yearTotal'
+
+describe('computeYearTotal', () => {
+  it('sums from January 1 through today, ignoring last year and the future', () => {
+    const days = run('2025-12-30', [5, 5, 1, 2, 3, 9])
+
+    expect(computeYearTotal(days, at('2026-01-03T12:00:00Z'))).toEqual({
+      year: 2026,
+      total: 6,
+      from: '2026-01-01',
+      to: '2026-01-03',
+    })
+  })
+
+  it('returns null when the data starts after January 1, instead of undercounting', () => {
+    expect(computeYearTotal(run('2026-03-01', [1, 1]), at('2026-03-02T12:00:00Z'))).toBeNull()
+  })
+
+  it('returns null when the data starts on January 2', () => {
+    expect(computeYearTotal(run('2026-01-02', [4]), at('2026-01-02T12:00:00Z'))).toBeNull()
+  })
+
+  it('counts data that starts exactly on January 1', () => {
+    expect(computeYearTotal(run('2026-01-01', [4, 1]), at('2026-01-02T12:00:00Z'))?.total).toBe(5)
+  })
+
+  it('returns null when there are no days', () => {
+    expect(computeYearTotal([], at('2026-01-02T12:00:00Z'))).toBeNull()
+  })
+
+  it('handles unsorted input and skips future dates', () => {
+    const days = [day('2026-01-03', 2), day('2026-01-01', 4), day('2026-01-05', 100), day('2026-01-02', 1)]
+
+    expect(computeYearTotal(days, at('2026-01-03T12:00:00Z'))?.total).toBe(7)
+  })
+
+  it('treats missing dates as zero', () => {
+    const days = [day('2026-01-01', 3), day('2026-01-04', 2)]
+
+    expect(computeYearTotal(days, at('2026-01-05T12:00:00Z'))?.total).toBe(5)
+  })
+
+  it('keeps the first entry for a duplicated date', () => {
+    const days = [day('2026-01-01', 2), day('2026-01-01', 50)]
+
+    expect(computeYearTotal(days, at('2026-01-01T12:00:00Z'))?.total).toBe(2)
+  })
+
+  it('switches year exactly at midnight UTC on January 1', () => {
+    const days = run('2026-01-01', Array.from({ length: 366 }, () => 1))
+
+    expect(computeYearTotal(days, at('2026-12-31T23:59:59.999Z'))).toEqual({
+      year: 2026,
+      total: 365,
+      from: '2026-01-01',
+      to: '2026-12-31',
+    })
+    expect(computeYearTotal(days, at('2027-01-01T00:00:00.000Z'))).toEqual({
+      year: 2027,
+      total: 1,
+      from: '2027-01-01',
+      to: '2027-01-01',
+    })
+  })
+
+  it('counts all 366 days of a leap year', () => {
+    const days = run('2028-01-01', Array.from({ length: 366 }, () => 1))
+
+    expect(computeYearTotal(days, at('2028-12-31T12:00:00Z'))?.total).toBe(366)
+  })
+
+  it('uses the current time when no time is given', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(at('2026-01-02T12:00:00Z'))
+
+    expect(computeYearTotal(run('2025-12-31', [9, 1, 2, 3]))).toEqual({
+      year: 2026,
+      total: 3,
+      from: '2026-01-01',
+      to: '2026-01-02',
+    })
+  })
+})
