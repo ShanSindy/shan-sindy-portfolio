@@ -39,9 +39,10 @@ contribution and repository data, and the data loaders.
 - Coverage is measured for `src/lib/` only (the data and calculation modules),
   not for the React components. A coverage run fails below 90%. The UTC run
   of `npm run test:tz` measures coverage too, so CI enforces this.
-- Skipped tests labelled `PENDING` describe known gaps that have not been
-  fixed yet. Remove `.skip` when fixing one. The time-zone check is also
-  skipped in a plain `npm test`; it runs only under `npm run test:tz`.
+- A known gap that hasn't been fixed yet can be recorded as a skipped test
+  labelled `PENDING` that describes the desired behaviour; remove `.skip`
+  when fixing it. The time-zone check is skipped in a plain `npm test`; it
+  runs only under `npm run test:tz`.
 - The test scripts start Vitest through `scripts/vitest.mjs`, which uses an
   uppercase drive letter on Windows. Vitest fails ("failed to find the
   runner") if its paths start with a lowercase `c:\`, which some terminals use.
