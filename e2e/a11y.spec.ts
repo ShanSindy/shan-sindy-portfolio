@@ -111,6 +111,8 @@ async function expectGitHubLoaded(page: Page) {
 }
 
 test('axe scan of the full page in dark and light themes @smoke', async ({ page }) => {
+  // Walks through every animated element; WebKit on CI needs more than 30 s.
+  test.slow()
   await openHome(page)
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   await page.locator('#github').scrollIntoViewIfNeeded()
@@ -253,6 +255,8 @@ test.describe('mobile menu at 390x844', () => {
 })
 
 test('reduced motion: revealed content appears without a transform @smoke', async ({ page }) => {
+  // Walks through every animated element; WebKit on CI needs more than 30 s.
+  test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
   // The repository cards are Reveal elements too, and only exist once loaded.
