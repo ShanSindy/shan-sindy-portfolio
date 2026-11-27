@@ -12,10 +12,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request or branch cancels the older run.
+# A newer push to a pull request cancels its older run. Each run on main gets
+# its own group, so main runs are never cancelled or replaced.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-and-build:
@@ -24,20 +25,25 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # Actions are pinned to full commit SHAs of their official releases.
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Do not keep the GitHub token in the local git config; nothing is pushed.
           persist-credentials: false
 
       - name: Set up Node.js 24 (LTS)
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      # Fails on high or critical advisories, development dependencies included.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
       - name: Lint
         run: npm run lint
