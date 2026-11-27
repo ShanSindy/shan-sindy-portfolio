@@ -70,8 +70,11 @@ async function revealEverything(page: Page) {
   for (const el of reveals) {
     await centerInView(el)
     // Wait for the fade to start before moving on, so a fast scroll never
-    // passes an element before its intersection observer has seen it.
-    await expect.poll(() => el.evaluate((node) => getComputedStyle(node).opacity)).not.toBe('0')
+    // passes an element before its intersection observer has seen it. WebKit
+    // on a CI runner can take several seconds to start a fade, so allow 15 s.
+    await expect
+      .poll(() => el.evaluate((node) => getComputedStyle(node).opacity), { timeout: 15_000 })
+      .not.toBe('0')
   }
   await expectSettled(page, 'main')
   await page.evaluate(() => window.scrollTo(0, 0))
