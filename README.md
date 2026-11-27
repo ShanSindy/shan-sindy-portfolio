@@ -21,6 +21,7 @@ Node 26 or later also works. Node 25 is not supported by Vitest, and jsdom
 | `npm run test:watch`    | Re-run the unit tests on every change                     |
 | `npm run test:coverage` | Run the unit tests and report coverage to `coverage/`     |
 | `npm run test:tz`       | Run the unit tests in UTC, Chicago and Auckland time      |
+| `npm run test:e2e`      | Run the browser and accessibility tests (Playwright)      |
 | `npm run build`         | Type-check and build for production to `dist/`            |
 | `npm run preview`       | Serve the production build locally                        |
 
@@ -65,6 +66,22 @@ in two Vitest projects:
 - The test scripts start Vitest through `scripts/vitest.mjs`, which uses an
   uppercase drive letter on Windows. Vitest fails ("failed to find the
   runner") if its paths start with a lowercase `c:\`, which some terminals use.
+
+### Browser tests
+
+Browser and accessibility tests use [Playwright](https://playwright.dev/) and
+[axe-core](https://github.com/dequelabs/axe-core), live in `e2e/`, and are
+separate from the Vitest suite.
+
+- `npm run test:e2e` builds the site and serves the production build on
+  `127.0.0.1:4317`; Playwright starts and stops that server itself.
+- Run `npx playwright install chromium firefox webkit` once to download the
+  browsers.
+- GitHub data is answered from synthetic fixtures (`e2e/fixtures.ts`), the
+  clock is fixed, and any other external request is blocked and fails the test.
+- Chromium runs every test; Firefox and WebKit run the tests tagged `@smoke`.
+- CI runs this suite in its own job and keeps the report for 7 days if it
+  fails.
 
 ## Editing content
 
