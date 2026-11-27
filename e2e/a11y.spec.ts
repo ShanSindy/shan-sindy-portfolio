@@ -47,15 +47,27 @@ async function expectOnlyKnownViolations(page: Page, label: string, { soft = fal
 const revealSelector = 'main [style*="opacity"]:not([aria-hidden="true"])'
 
 /**
+ * Tags each faded-in element once and returns a locator per element. A plain
+ * nth() locator is resolved again on every check, so if the matching set
+ * changes order while the page settles it can point at a different element.
+ */
+async function revealElements(page: Page) {
+  const count = await page.evaluate((selector) => {
+    const elements = document.querySelectorAll(selector)
+    elements.forEach((el, i) => el.setAttribute('data-e2e-reveal', String(i)))
+    return elements.length
+  }, revealSelector)
+  return Array.from({ length: count }, (_, i) => page.locator(`[data-e2e-reveal="${i}"]`))
+}
+
+/**
  * Scrolls every Reveal wrapper into view and waits until each has finished
  * fading in, so axe sees the page as a visitor does after scrolling through.
  */
 async function revealEverything(page: Page) {
-  const reveals = page.locator(revealSelector)
-  const count = await reveals.count()
-  expect(count).toBeGreaterThan(0)
-  for (let i = 0; i < count; i++) {
-    const el = reveals.nth(i)
+  const reveals = await revealElements(page)
+  expect(reveals.length).toBeGreaterThan(0)
+  for (const el of reveals) {
     await centerInView(el)
     // Wait for the fade to start before moving on, so a fast scroll never
     // passes an element before its intersection observer has seen it.
@@ -262,12 +274,10 @@ test('reduced motion: revealed content appears without a transform @smoke', asyn
   // The repository cards are Reveal elements too, and only exist once loaded.
   await page.locator('#github').scrollIntoViewIfNeeded()
   await expectGitHubLoaded(page)
-  const reveals = page.locator(revealSelector)
-  const count = await reveals.count()
-  expect(count).toBeGreaterThan(0)
+  const reveals = await revealElements(page)
+  expect(reveals.length).toBeGreaterThan(0)
 
-  for (let i = 0; i < count; i++) {
-    const el = reveals.nth(i)
+  for (const el of reveals) {
     await centerInView(el)
     await expect(el).toBeVisible()
     await expect(el).toHaveCSS('opacity', '1')
