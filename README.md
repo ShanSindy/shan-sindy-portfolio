@@ -6,8 +6,9 @@ toggle.
 
 ## Requirements
 
-Node.js 24 LTS (see `.nvmrc`), the version CI uses. Node 26 or later also
-works; Node 25 is not supported by Vitest.
+Node.js 24.15 or later in the 24 LTS line (see `.nvmrc`), the line CI uses.
+Node 26 or later also works. Node 25 is not supported by Vitest, and jsdom
+(used by the component tests) needs at least 24.15.
 
 ## Commands
 
