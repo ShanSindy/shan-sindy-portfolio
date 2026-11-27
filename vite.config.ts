@@ -6,16 +6,34 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // Unit tests (Vitest). Only pure logic is tested, so no DOM is needed.
+  // Tests (Vitest), in two projects: the data and calculation modules run in
+  // Node, and components and hooks run in a simulated DOM (jsdom).
   test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-    setupFiles: ['src/test/setup.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'lib',
+          environment: 'node',
+          include: ['src/lib/**/*.test.ts'],
+          setupFiles: ['src/test/setup.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['src/{components,hooks}/**/*.test.{ts,tsx}'],
+          setupFiles: ['src/test/setup.ts', 'src/test/setup-dom.ts'],
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       // Measured scope: the data and calculation modules only, not the UI.
       include: ['src/lib/**/*.ts'],
-      exclude: ['src/**/*.test.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}'],
       reporter: ['text', 'html'],
       // The measured baseline is 100%. The floor leaves room for small
       // refactors but fails the coverage run if a large part goes untested.

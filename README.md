@@ -28,10 +28,22 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` (for example,
 
 ## Testing
 
-Unit tests use [Vitest](https://vitest.dev/) and live next to the code they
-test, as `src/lib/*.test.ts`. They cover the GitHub Activity logic:
-contribution streaks, the current-year total, parsing and checking the
-contribution and repository data, and the data loaders.
+Tests use [Vitest](https://vitest.dev/) and live next to the code they test,
+in two Vitest projects:
+
+- `lib` (`src/lib/*.test.ts`) runs in Node. It covers the GitHub Activity
+  logic: contribution streaks, the current-year total, parsing and checking
+  the contribution and repository data, and the data loaders.
+- `dom` (`src/components/**` and `src/hooks/**`) runs in jsdom with
+  [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+  and user-event. It covers the header and mobile menu, active-section
+  tracking, the theme, remote data loading, error boundaries, the GitHub
+  Activity section and the contribution calendar. jsdom has no layout engine,
+  so scroll positions, `IntersectionObserver`, `matchMedia` and animation
+  frames are replaced with explicit test doubles (`src/test/dom.ts`).
+  Asynchronous requests are settled by hand, so their order never depends on
+  timing. Layout, scrolling and responsive behaviour need a real browser and
+  are not covered here.
 
 - Tests never use the network. `fetch` is replaced with a mock in every test,
   and any request a test has not mocked fails it, even if the code under test
@@ -42,7 +54,8 @@ contribution and repository data, and the data loaders.
   `Pacific/Auckland`, and each run checks that it really used that zone.
   CI runs this command.
 - Coverage is measured for `src/lib/` only (the data and calculation modules),
-  not for the React components. A coverage run fails below 90%. The UTC run
+  not for the React components and hooks, even though they are tested. A
+  coverage run fails below 90%. The UTC run
   of `npm run test:tz` measures coverage too, so CI enforces this.
 - A known gap that hasn't been fixed yet can be recorded as a skipped test
   labelled `PENDING` that describes the desired behaviour; remove `.skip`
