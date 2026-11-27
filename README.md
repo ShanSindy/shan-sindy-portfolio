@@ -4,6 +4,11 @@ Personal portfolio site built with React, TypeScript, Vite, Tailwind CSS,
 Motion for React and Lucide icons. Dark theme by default, with a light theme
 toggle.
 
+## Requirements
+
+Node.js 24 LTS (see `.nvmrc`), the version CI uses. Node 26 or later also
+works; Node 25 is not supported by Vitest.
+
 ## Commands
 
 | Command                 | What it does                                              |
