@@ -98,11 +98,16 @@ async function expectGitHubLoaded(page: Page) {
 }
 
 test('axe scan of the full page in dark and light themes @smoke', async ({ page }) => {
+  // With reduced motion every section is rendered in its final state at once,
+  // so axe scans the settled page without depending on animation timing,
+  // which is slow in WebKit on the CI runner. The animated walk-through is
+  // covered by the GitHub error-state scan below.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   await page.locator('#github').scrollIntoViewIfNeeded()
   await expectGitHubLoaded(page)
-  await revealEverything(page)
+  await expectSettled(page, 'main')
   await expectTransitionsFinished(page)
   // Soft, so the light theme is still scanned and reported when dark fails.
   await expectNoAxeViolations(page, 'dark theme', { soft: true })
