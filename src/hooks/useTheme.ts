@@ -4,6 +4,12 @@ export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'theme'
 
+/**
+ * The browser bar colour for each theme: its --canvas in src/index.css. The
+ * inline script in index.html sets the same values before React loads.
+ */
+export const themeColors: Record<Theme, string> = { dark: '#050b0d', light: '#f1f7f7' }
+
 /** The inline script in index.html has already set the class before React mounts. */
 function readInitialTheme(): Theme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
@@ -15,6 +21,7 @@ export function useTheme() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme])
   }, [theme])
 
   const toggleTheme = useCallback(() => {
