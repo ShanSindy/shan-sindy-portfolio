@@ -9,34 +9,21 @@ import { expect, hold, openHome, test } from './fixtures'
  */
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
-const BRAND_LINK = 'a[href$="#top"]'
-
-/**
- * Known, reported defects, deferred to PR #15. Nothing is excluded from the
- * scan: each scan must find exactly these violations, so any new violation
- * fails, and fixing one fails too until it is removed from this list.
- *
- * label-content-name-mismatch (WCAG 2.5.3, serious): the header brand link
- * shows "SS Shan Sindy" (the "SS" mark is aria-hidden but visible) while its
- * accessible name is "Shan Sindy, back to top", which does not contain the
- * visible text.
- */
-const KNOWN_VIOLATIONS = [{ rule: 'label-content-name-mismatch', targets: [BRAND_LINK] }]
-
-/** Runs axe and compares the violations (rule and targets) with the known list. */
-async function expectOnlyKnownViolations(page: Page, label: string, { soft = false } = {}) {
+/** Runs axe and requires zero violations; the failure message lists the details. */
+async function expectNoAxeViolations(page: Page, label: string, { soft = false } = {}) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   const found = results.violations.map((v) => ({
     rule: v.id,
+    impact: v.impact,
     targets: v.nodes.map((node) => node.target.join(' ')),
   }))
-  // The full details, in the report, for anything unexpected.
+  // The full details, in the report, for any violation.
   const details = results.violations.flatMap((v) => [
     `${v.id} (${v.impact}): ${v.help}`,
     ...v.nodes.map((node) => `  ${node.target.join(' ')}: ${node.failureSummary}`),
   ])
   const check = soft ? expect.soft : expect
-  check(found, [`axe violations (${label}):`, ...details].join('\n')).toEqual(KNOWN_VIOLATIONS)
+  check(found, [`axe violations (${label}):`, ...details].join('\n')).toEqual([])
 }
 
 /**
@@ -135,7 +122,7 @@ test('axe scan of the full page in dark and light themes @smoke', async ({ page 
   await revealEverything(page)
   await expectTransitionsFinished(page)
   // Soft, so the light theme is still scanned and reported when dark fails.
-  await expectOnlyKnownViolations(page, 'dark theme', { soft: true })
+  await expectNoAxeViolations(page, 'dark theme', { soft: true })
 
   // Switch with the real toggle; the choice is saved for the next visit.
   const toggle = page.getByRole('button', { name: 'Light theme' })
@@ -145,7 +132,7 @@ test('axe scan of the full page in dark and light themes @smoke', async ({ page 
   expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light')
   // Colors fade between themes; measure contrast once they have settled.
   await expectTransitionsFinished(page)
-  await expectOnlyKnownViolations(page, 'light theme', { soft: true })
+  await expectNoAxeViolations(page, 'light theme', { soft: true })
 })
 
 test('keyboard: skip link, header tab order and visible focus', async ({ page }) => {
@@ -181,7 +168,10 @@ test('keyboard: skip link, header tab order and visible focus', async ({ page })
 
   const primary = page.getByRole('navigation', { name: 'Primary', exact: true })
   const expected = [
-    page.getByRole('link', { name: /back to top/ }),
+    // Name from content: the visible text first (WCAG 2.5.3), then the purpose.
+    // Chromium adds a space before the visually hidden (absolutely positioned)
+    // suffix, giving "Shan Sindy , back to top"; screen readers do not voice it.
+    page.getByRole('link', { name: /^Shan Sindy ?, back to top$/ }),
     ...['About', 'Projects', 'GitHub', 'Skills', 'Experience', 'Education', 'Contact'].map((name) =>
       primary.getByRole('link', { name, exact: true }),
     ),
@@ -265,7 +255,7 @@ test.describe('mobile menu at 390x844', () => {
     // Let the hero entrance finish, so contrast is measured on settled text.
     await expectSettled(page, '#top')
     await expectTransitionsFinished(page)
-    await expectOnlyKnownViolations(page, 'mobile menu open, dark theme')
+    await expectNoAxeViolations(page, 'mobile menu open, dark theme')
   })
 })
 
@@ -349,7 +339,7 @@ test.describe('GitHub Activity status and retry', () => {
     await expect(page.locator('[role="status"][data-a11y-marker="original"]')).toHaveCount(1)
   })
 
-  test('error state with both sources failing has no new axe violations', async ({ page, githubMock }) => {
+  test('error state with both sources failing passes axe', async ({ page, githubMock }) => {
     githubMock.respond('contributions', { status: 500 })
     githubMock.respond('repos', { networkError: true })
     await openHome(page)
@@ -360,6 +350,6 @@ test.describe('GitHub Activity status and retry', () => {
     await expect(page.locator('#github').getByRole('button', { name: 'Try again' })).toHaveCount(2)
     await revealEverything(page)
     await expectTransitionsFinished(page)
-    await expectOnlyKnownViolations(page, 'GitHub error states, dark theme')
+    await expectNoAxeViolations(page, 'GitHub error states, dark theme')
   })
 })

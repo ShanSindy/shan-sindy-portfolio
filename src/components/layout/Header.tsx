@@ -73,7 +73,6 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
         <a
           href="#top"
           className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
-          aria-label={`${profile.name}, back to top`}
         >
           <span
             aria-hidden="true"
@@ -81,7 +80,10 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           >
             SS
           </span>
+          {/* The name comes from the content, so it starts with the visible
+              text (WCAG 2.5.3, Label in Name); the "SS" mark is decorative. */}
           {profile.name}
+          <span className="sr-only">, back to top</span>
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
