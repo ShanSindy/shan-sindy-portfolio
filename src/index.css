@@ -213,6 +213,10 @@
   *::before,
   *::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not a tiny duration: with a nonzero one, every inline style that
+       Motion commits starts a CSS transition (transition-property defaults
+       to all), and WebKit can hold a pending one at its start value, so
+       content that has faded in drops back to opacity 0. */
+    transition-duration: 0s !important;
   }
 }
