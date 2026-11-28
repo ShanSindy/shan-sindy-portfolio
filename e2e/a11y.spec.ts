@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { expect, hold, openHome, test } from './fixtures'
 
 /**
@@ -34,37 +34,31 @@ async function expectNoAxeViolations(page: Page, label: string, { soft = false }
 const revealSelector = 'main [style*="opacity"]:not([aria-hidden="true"])'
 
 /**
- * Tags each faded-in element once and returns a locator per element. A plain
- * nth() locator is resolved again on every check, so if the matching set
- * changes order while the page settles it can point at a different element.
- */
-async function revealElements(page: Page) {
-  const count = await page.evaluate((selector) => {
-    const elements = document.querySelectorAll(selector)
-    elements.forEach((el, i) => el.setAttribute('data-e2e-reveal', String(i)))
-    return elements.length
-  }, revealSelector)
-  return Array.from({ length: count }, (_, i) => page.locator(`[data-e2e-reveal="${i}"]`))
-}
-
-/**
- * Scrolls every Reveal wrapper into view and waits until each has finished
- * fading in, so axe sees the page as a visitor does after scrolling through.
+ * Brings every Reveal wrapper to the middle of the viewport in turn and waits
+ * until its fade has started, then until all are fully opaque, so axe sees
+ * the page as a visitor does after scrolling through.
+ *
+ * The walk runs inside the page in one call: one browser round trip per
+ * element made this test exceed its time limit on slower CI runners. Any
+ * element whose fade does not start within 5 seconds is reported.
  */
 async function revealEverything(page: Page) {
-  const reveals = await revealElements(page)
-  expect(reveals.length).toBeGreaterThan(0)
-  for (const el of reveals) {
-    await centerInView(el)
-    // Wait for the fade to start before moving on, so a fast scroll never
-    // passes an element before its intersection observer has seen it. WebKit
-    // on a CI runner can take several seconds to start a fade, so allow 15 s.
-    await expect
-      .poll(() => el.evaluate((node) => getComputedStyle(node).opacity), { timeout: 15_000 })
-      .not.toBe('0')
-  }
+  const stuck = await page.evaluate(async (selector) => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>(selector))
+    if (elements.length === 0) return ['no faded-in elements found']
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const failures: string[] = []
+    for (const element of elements) {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const start = performance.now()
+      while (getComputedStyle(element).opacity === '0' && performance.now() - start < 5_000) await nextFrame()
+      if (getComputedStyle(element).opacity === '0') failures.push(element.outerHTML.slice(0, 120))
+    }
+    return failures
+  }, revealSelector)
+  expect(stuck, 'elements whose fade never started').toEqual([])
   await expectSettled(page, 'main')
-  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
 }
 
 /** Waits for running CSS transitions (such as theme color changes) to finish. */
@@ -96,15 +90,6 @@ async function expectSettled(page: Page, scope: string) {
     .toBe(0)
 }
 
-/**
- * Scrolls an element to the middle of the viewport. scrollIntoViewIfNeeded is
- * not enough: an element left at the bottom edge can sit inside Reveal's -8%
- * viewport margin and never count as "in view".
- */
-async function centerInView(locator: Locator) {
-  await locator.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-}
-
 /** Waits for both GitHub sources to load (status region text). */
 async function expectGitHubLoaded(page: Page) {
   await expect(page.locator('#github [role="status"]')).toHaveText(
@@ -113,8 +98,6 @@ async function expectGitHubLoaded(page: Page) {
 }
 
 test('axe scan of the full page in dark and light themes @smoke', async ({ page }) => {
-  // Walks through every animated element; WebKit on CI needs more than 30 s.
-  test.slow()
   await openHome(page)
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   await page.locator('#github').scrollIntoViewIfNeeded()
@@ -260,21 +243,33 @@ test.describe('mobile menu at 390x844', () => {
 })
 
 test('reduced motion: revealed content appears without a transform @smoke', async ({ page }) => {
-  // Walks through every animated element; WebKit on CI needs more than 30 s.
-  test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
   // The repository cards are Reveal elements too, and only exist once loaded.
   await page.locator('#github').scrollIntoViewIfNeeded()
   await expectGitHubLoaded(page)
-  const reveals = await revealElements(page)
-  expect(reveals.length).toBeGreaterThan(0)
-
-  for (const el of reveals) {
-    await centerInView(el)
-    await expect(el).toBeVisible()
-    await expect(el).toHaveCSS('opacity', '1')
-  }
+  // Brings each element to the middle of the viewport in turn (inside the
+  // page, in one call) and records any that is not fully opaque within
+  // 5 seconds. With reduced motion, Reveal content is shown at once.
+  const notShown = await page.evaluate(async (selector) => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>(selector))
+    if (elements.length === 0) return ['no faded-in elements found']
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const failures: string[] = []
+    for (const element of elements) {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const start = performance.now()
+      while (getComputedStyle(element).opacity !== '1' && performance.now() - start < 5_000) await nextFrame()
+      const box = element.getBoundingClientRect()
+      if (getComputedStyle(element).opacity !== '1' || box.width === 0 || box.height === 0) {
+        failures.push(element.outerHTML.slice(0, 120))
+      }
+    }
+    return failures
+  }, revealSelector)
+  expect(notShown, 'elements not fully shown').toEqual([])
+  // Still fully opaque afterwards: nothing drops back to hidden.
+  await expectSettled(page, 'main')
 
   const transforms = await page.evaluate((selector) => {
     const identity = new Set(['none', 'matrix(1, 0, 0, 1, 0, 0)'])
