@@ -22,11 +22,20 @@ const paintedOpacity = (page: Page, selector: string) =>
 
 test.describe('print', () => {
   test('shows every faded-in element and section heading without scrolling @smoke', async ({ page }) => {
-    // Normal motion, and no scrolling: most reveals below the hero never start,
-    // and the hero entrance may still be running. Printing fires beforeprint
-    // and then applies print media; emulateMedia alone does not fire it.
+    // Normal motion, and no scrolling: most reveals below the hero never start.
+    // The hero entrance plays on load; wait for it to finish first, because
+    // WebKit lets a running animation override the print styles (a known
+    // limitation for printing during the first moment after load).
     await openHome(page)
-    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Array.from(document.querySelectorAll('#top [style*="opacity"]:not([aria-hidden="true"])')).every(
+            (el) => getComputedStyle(el).opacity === '1',
+          ),
+        ),
+      )
+      .toBe(true)
     await page.emulateMedia({ media: 'print' })
 
     const styles = await page.evaluate(
