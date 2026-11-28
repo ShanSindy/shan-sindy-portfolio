@@ -22,8 +22,11 @@ const paintedOpacity = (page: Page, selector: string) =>
 
 test.describe('print', () => {
   test('shows every faded-in element and section heading without scrolling @smoke', async ({ page }) => {
-    // Normal motion, and no scrolling: most reveals below the hero never start.
+    // Normal motion, and no scrolling: most reveals below the hero never start,
+    // and the hero entrance may still be running. Printing fires beforeprint
+    // and then applies print media; emulateMedia alone does not fire it.
     await openHome(page)
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
     await page.emulateMedia({ media: 'print' })
 
     const styles = await page.evaluate(
@@ -35,7 +38,9 @@ test.describe('print', () => {
       revealSelector,
     )
     expect(styles.length).toBeGreaterThan(40)
-    expect(styles.filter((s) => s.opacity !== '1' || s.transform !== 'none')).toEqual([])
+    // An identity matrix is the same as no transform.
+    const identity = new Set(['none', 'matrix(1, 0, 0, 1, 0, 0)'])
+    expect(styles.filter((s) => s.opacity !== '1' || !identity.has(s.transform))).toEqual([])
 
     for (const id of ['hero', ...sectionIds]) {
       const heading = `#${id}-heading`
