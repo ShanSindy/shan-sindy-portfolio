@@ -10,6 +10,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+const shortDateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const formatDate = (iso: string) => dateFormat.format(isoDayToDate(iso))
 const formatRange = (start: string, end: string) =>
   start === end ? formatDate(start) : dateFormat.formatRange(isoDayToDate(start), isoDayToDate(end))
@@ -83,9 +84,17 @@ interface ContributionStatsProps {
 export function ContributionStats({ streaks, yearTotal, year }: ContributionStatsProps) {
   const days: [string, string] = ['day', 'days']
 
-  const yearDetail = yearTotal
-    ? `${formatRange(yearTotal.from, yearTotal.to)} so far.`
-    : 'Not available for this data.'
+  // Data that ends before today is labelled "through" its last date, so the
+  // total never reads as complete up to today.
+  const yearDetail = !yearTotal
+    ? 'Not available for this data.'
+    : yearTotal.throughToday
+      ? `${formatRange(yearTotal.from, yearTotal.to)} so far.`
+      : `${formatRange(yearTotal.from, yearTotal.to)}. Later days are not available yet.`
+  const yearLabel =
+    yearTotal && !yearTotal.throughToday
+      ? `Contributions in ${year} through ${shortDateFormat.format(isoDayToDate(yearTotal.to))}`
+      : `Contributions in ${year}`
 
   let currentDetail = 'Streak data is unavailable.'
   let longestDetail = 'Streak data is unavailable.'
@@ -108,7 +117,7 @@ export function ContributionStats({ streaks, yearTotal, year }: ContributionStat
     <dl className="grid gap-3 sm:gap-4 md:grid-cols-3">
       <StatTile
         icon={CalendarDays}
-        label={`Contributions in ${year}`}
+        label={yearLabel}
         value={yearTotal?.total ?? null}
         unit={['contribution', 'contributions']}
         srDetail={yearDetail}

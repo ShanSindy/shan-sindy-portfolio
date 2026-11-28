@@ -11,6 +11,7 @@ describe('computeYearTotal', () => {
       total: 6,
       from: '2026-01-01',
       to: '2026-01-03',
+      throughToday: true,
     })
   })
 
@@ -48,6 +49,7 @@ describe('computeYearTotal', () => {
       total: 0,
       from: '2026-01-01',
       to: '2026-01-02',
+      throughToday: true,
     })
   })
 
@@ -60,6 +62,7 @@ describe('computeYearTotal', () => {
       total: 1,
       from: '2026-01-01',
       to: '2026-01-01',
+      throughToday: true,
     })
     // 2025-12-31 12:00 UTC is already January 1 in Auckland: the UTC year is 2025.
     expect(computeYearTotal(days, at('2025-12-31T12:00:00Z'))?.total).toBe(365)
@@ -73,10 +76,33 @@ describe('computeYearTotal', () => {
     expect(computeYearTotal(days, at('2026-01-03T12:00:00Z'))?.total).toBe(7)
   })
 
-  it('treats missing dates as zero', () => {
-    const days = [day('2026-01-01', 3), day('2026-01-04', 2)]
+  it('returns null when a day is missing, instead of counting it as zero', () => {
+    const days = [day('2026-01-01', 3), day('2026-01-02', 1), day('2026-01-04', 2)]
 
-    expect(computeYearTotal(days, at('2026-01-05T12:00:00Z'))?.total).toBe(5)
+    expect(computeYearTotal(days, at('2026-01-04T12:00:00Z'))).toBeNull()
+  })
+
+  it('totals delayed data through its last day, and marks it as not reaching today', () => {
+    // The data ends on March 10; today is March 14.
+    const days = run('2026-01-01', Array.from({ length: 69 }, () => 1))
+
+    expect(computeYearTotal(days, at('2026-03-14T12:00:00Z'))).toEqual({
+      year: 2026,
+      total: 69,
+      from: '2026-01-01',
+      to: '2026-03-10',
+      throughToday: false,
+    })
+  })
+
+  it('keeps a genuine 0 for delayed data whose current-year days are all zero', () => {
+    expect(computeYearTotal(run('2025-12-31', [4, 0, 0]), at('2026-01-05T12:00:00Z'))).toEqual({
+      year: 2026,
+      total: 0,
+      from: '2026-01-01',
+      to: '2026-01-02',
+      throughToday: false,
+    })
   })
 
   it('keeps the first entry for a duplicated date', () => {
@@ -93,12 +119,14 @@ describe('computeYearTotal', () => {
       total: 365,
       from: '2026-01-01',
       to: '2026-12-31',
+      throughToday: true,
     })
     expect(computeYearTotal(days, at('2027-01-01T00:00:00.000Z'))).toEqual({
       year: 2027,
       total: 1,
       from: '2027-01-01',
       to: '2027-01-01',
+      throughToday: true,
     })
   })
 
@@ -117,6 +145,7 @@ describe('computeYearTotal', () => {
       total: 3,
       from: '2026-01-01',
       to: '2026-01-02',
+      throughToday: true,
     })
   })
 })
