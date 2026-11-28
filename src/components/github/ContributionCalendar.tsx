@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ContributionData, ContributionDay, ContributionLevel } from '../../lib/github'
+import { isoDayToDate } from '../../lib/date'
 
 /* Geometry in SVG units. The SVG scales to its container. */
 const CELL = 10
@@ -11,10 +12,6 @@ const TOP = 18 // room for month labels
 /** Opacity of the accent colour for each GitHub contribution level. */
 const LEVEL_OPACITY: Record<ContributionLevel, number> = { 0: 0, 1: 0.3, 2: 0.52, 3: 0.76, 4: 1 }
 
-const parseDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
 const monthShort = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 const monthLong = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const dayLong = new Intl.DateTimeFormat('en-US', {
@@ -29,7 +26,7 @@ const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word
 
 function buildWeeks(days: ContributionDay[]) {
   // GitHub weeks start on Sunday; pad the first week so rows line up by weekday.
-  const lead = parseDate(days[0].date).getUTCDay()
+  const lead = isoDayToDate(days[0].date).getUTCDay()
   const cells: (ContributionDay | null)[] = [...Array<null>(lead).fill(null), ...days]
   const weeks: (ContributionDay | null)[][] = []
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
@@ -43,7 +40,7 @@ function buildMonthLabels(weeks: (ContributionDay | null)[][]) {
   weeks.forEach((week, w) => {
     const first = week.find((d): d is ContributionDay => d !== null)
     if (!first) return
-    const date = parseDate(first.date)
+    const date = isoDayToDate(first.date)
     const month = date.getUTCMonth()
     // Label the first week of each month, if there is room for the text.
     if (month !== lastMonth && w - lastWeek >= 3) {
@@ -59,11 +56,17 @@ function buildMonthlyTotals(days: ContributionDay[]) {
   const totals = new Map<string, { label: string; count: number }>()
   for (const day of days) {
     const key = day.date.slice(0, 7)
-    const entry = totals.get(key) ?? { label: monthLong.format(parseDate(day.date)), count: 0 }
+    const entry = totals.get(key) ?? { label: monthLong.format(isoDayToDate(day.date)), count: 0 }
     entry.count += day.count
     totals.set(key, entry)
   }
   return [...totals.values()]
+}
+
+/** Rendered pixels per SVG unit of the calendar in `el`, or 0 before layout. */
+function pixelsPerUnit(el: HTMLElement, width: number) {
+  const rendered = el.querySelector('svg')?.getBoundingClientRect().width ?? 0
+  return rendered / width
 }
 
 interface ContributionCalendarProps {
@@ -90,15 +93,42 @@ export function ContributionCalendar({ data }: ContributionCalendarProps) {
   // On narrow screens the calendar scrolls sideways. It starts at the latest
   // week, and a refresh keeps it there only if the visitor hasn't scrolled
   // back through earlier weeks, so a refresh never undoes their scrolling.
+  //
+  // A refresh can drop the oldest week (every column moves left by one) and
+  // change the number of weeks (the SVG rescales to the same width). So for a
+  // visitor who has scrolled back, the position is kept by date, not pixels:
+  // the week at the left edge stays at the left edge.
   const pinnedToEnd = useRef(true)
+  const anchor = useRef<{ date: string; offset: number } | null>(null)
   const onScroll = () => {
     const el = scrollRef.current
-    if (el) pinnedToEnd.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+    if (!el) return
+    pinnedToEnd.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+    const scale = pixelsPerUnit(el, width)
+    if (pinnedToEnd.current || scale <= 0) {
+      anchor.current = null
+      return
+    }
+    // The week at the left edge, and how far (in pixels) the view starts from it.
+    const left = el.scrollLeft / scale
+    const column = Math.min(weeks.length - 1, Math.max(0, Math.floor((left - LEFT) / STEP)))
+    const date = weeks[column].findLast((d) => d !== null)?.date
+    anchor.current = date ? { date, offset: el.scrollLeft - (LEFT + column * STEP) * scale } : null
   }
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (el && pinnedToEnd.current) el.scrollLeft = el.scrollWidth
-  }, [weeks])
+    if (!el) return
+    if (pinnedToEnd.current) {
+      el.scrollLeft = el.scrollWidth
+      return
+    }
+    const kept = anchor.current
+    const scale = pixelsPerUnit(el, width)
+    if (!kept || scale <= 0) return
+    const column = weeks.findIndex((week) => week.some((d) => d?.date === kept.date))
+    // If that week has left the data, the view stays where it is.
+    if (column >= 0) el.scrollLeft = Math.max(0, (LEFT + column * STEP) * scale + kept.offset)
+  }, [weeks, width])
 
   return (
     <div>
@@ -161,7 +191,7 @@ export function ContributionCalendar({ data }: ContributionCalendarProps) {
                   strokeWidth={day.level === 0 ? 0.75 : 0}
                 >
                   <title>
-                    {`${day.count === 0 ? 'No' : day.count.toLocaleString('en-US')} contribution${day.count === 1 ? '' : 's'} on ${dayLong.format(parseDate(day.date))}`}
+                    {`${day.count === 0 ? 'No' : day.count.toLocaleString('en-US')} contribution${day.count === 1 ? '' : 's'} on ${dayLong.format(isoDayToDate(day.date))}`}
                   </title>
                 </rect>
               ) : null,

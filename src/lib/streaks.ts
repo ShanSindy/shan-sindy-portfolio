@@ -1,4 +1,5 @@
 import type { ContributionDay } from './github'
+import { isoDayToTime } from './date'
 
 /**
  * Contribution streaks, calculated from GitHub's contribution calendar.
@@ -42,10 +43,7 @@ export interface StreakSummary {
 
 const DAY_MS = 86_400_000
 
-const toTime = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return Date.UTC(y, m - 1, d)
-}
+const toTime = isoDayToTime
 const toIso = (time: number) => new Date(time).toISOString().slice(0, 10)
 const isNextDay = (previous: string, next: string) => toTime(next) - toTime(previous) === DAY_MS
 

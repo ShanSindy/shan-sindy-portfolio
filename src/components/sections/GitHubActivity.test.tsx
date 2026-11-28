@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { github } from '../../data/github'
 import { deferred, installIntersectionObserver, settle } from '../../test/dom'
-import { contributionsPayload, jsonResponse, repo, run } from '../../test/fixtures'
+import { at, contributionsPayload, jsonResponse, repo, run } from '../../test/fixtures'
 
 /**
  * The real loaders run (request cache, HTTP checks and validation); only
@@ -155,6 +155,24 @@ describe('GitHubActivity', () => {
     expect(await screen.findByRole('img', { name: '3 contributions in the last year' })).toBeInTheDocument()
     expect(screen.queryByText(/featured repositor/i)).not.toBeInTheDocument()
     expect(statusText()).toBe('GitHub contribution activity loaded.')
+  })
+
+  it('shows the yearly total as unavailable when the data has no day in the current UTC year', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(at('2026-01-03T12:00:00Z'))
+      respond('contributions', ok(contributionsPayload(run('2025-12-29', [1, 2, 0]), 3)))
+      respond('repos', repos)
+      render(<GitHubActivity />)
+
+      const tile = (await screen.findByText('Contributions in 2026')).closest('div')!
+      expect(tile).toHaveTextContent('Unavailable')
+      expect(tile).toHaveTextContent('Not available for this data.')
+      // No made-up figure: the value is the unavailable state, not a number.
+      expect(within(tile).getAllByRole('definition')[0]).toHaveTextContent(/^Unavailable$/)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('recovers from a rendering error without requesting the data again', async () => {

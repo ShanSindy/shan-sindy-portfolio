@@ -54,7 +54,8 @@
     </script>
 
     <!-- Dark is the default theme. Apply a saved light preference before
-         first paint to avoid a flash. -->
+         first paint to avoid a flash, and match the browser bar to it. The
+         colours are each theme's --canvas (src/index.css, src/hooks/useTheme.ts). -->
     <script>
       (function () {
         var light = false
@@ -64,6 +65,8 @@
           /* storage unavailable: stay on the dark theme */
         }
         if (!light) document.documentElement.classList.add('dark')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', light ? '#f1f7f7' : '#050b0d')
       })()
     </script>
   </head>

@@ -220,3 +220,35 @@
     transition-duration: 0s !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Print: show every section, whatever has been scrolled to or animated.
+--------------------------------------------------------------------------- */
+@media print {
+  /* Motion writes inline opacity and transform on content that fades in. Much
+     of it never scrolled into view, so it would print blank. Decorative,
+     aria-hidden layers keep their own styles. No transition, so a hover
+     transition on transform can't ease it into place mid-print. */
+  main [style*='opacity']:not([aria-hidden='true']) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* The fixed ambient backdrop would repeat over every page. */
+  body::before,
+  body::after {
+    display: none;
+  }
+
+  /* The header prints once at the top, and its on-screen controls (menu,
+     theme toggle) and the mobile menu are left out. */
+  header {
+    position: static;
+  }
+
+  header button,
+  #mobile-menu {
+    display: none !important;
+  }
+}
