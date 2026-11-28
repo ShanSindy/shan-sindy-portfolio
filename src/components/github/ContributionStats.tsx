@@ -1,4 +1,5 @@
 import { CalendarDays, Flame, Trophy } from 'lucide-react'
+import { isoDayToDate } from '../../lib/date'
 import type { ComponentType } from 'react'
 import type { StreakSummary } from '../../lib/streaks'
 import type { YearTotal } from '../../lib/yearTotal'
@@ -9,13 +10,9 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'UTC',
 })
-const parse = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-const formatDate = (iso: string) => dateFormat.format(parse(iso))
+const formatDate = (iso: string) => dateFormat.format(isoDayToDate(iso))
 const formatRange = (start: string, end: string) =>
-  start === end ? formatDate(start) : dateFormat.formatRange(parse(start), parse(end))
+  start === end ? formatDate(start) : dateFormat.formatRange(isoDayToDate(start), isoDayToDate(end))
 
 interface TileProps {
   icon: ComponentType<{ className?: string }>

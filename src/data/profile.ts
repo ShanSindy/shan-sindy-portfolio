@@ -3,12 +3,14 @@
  * Keep every statement factual: no invented metrics, titles or achievements.
  */
 
+import { github } from './github'
+
 export const profile = {
   name: 'Shan Sindy',
   email: 'shansindy.tech@gmail.com',
   github: {
-    label: 'github.com/ShanSindy',
-    url: 'https://github.com/ShanSindy',
+    label: `github.com/${github.username}`,
+    url: github.profileUrl,
   },
 
   hero: {
