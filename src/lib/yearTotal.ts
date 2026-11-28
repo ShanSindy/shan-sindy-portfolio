@@ -17,7 +17,11 @@ export interface YearTotal {
  *
  * GitHub's last-12-months window always includes January 1 of the current
  * year. If the data ever starts later than that, the total would be partial,
- * so this returns null instead of an undercount.
+ * so this returns null instead of an undercount. It also returns null when the
+ * data has no day from January 1 through today: a stale snapshot that ends
+ * last year (for example, early in January) says nothing about this year, so
+ * it is unavailable rather than a total of 0. Days present but all zero still
+ * give a genuine 0.
  */
 export function computeYearTotal(days: ContributionDay[], now: number = Date.now()): YearTotal | null {
   const today = new Date(now).toISOString().slice(0, 10)
@@ -34,5 +38,6 @@ export function computeYearTotal(days: ContributionDay[], now: number = Date.now
     seen.add(day.date)
     total += day.count
   }
+  if (seen.size === 0) return null
   return { year, total, from, to: today }
 }
