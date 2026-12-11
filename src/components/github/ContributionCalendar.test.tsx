@@ -32,6 +32,18 @@ describe('ContributionCalendar', () => {
     ])
   })
 
+  it('right-aligns a month label that would run past the last week', () => {
+    // November 1 to December 6, 2026: December starts in the final column.
+    const recent = run('2026-11-01', Array<number>(36).fill(0))
+    render(<ContributionCalendar data={{ total: 0, days: recent }} />)
+    const calendar = screen.getByRole('img')
+    const width = calendar.getAttribute('viewBox')!.split(' ')[2]
+
+    expect(within(calendar).getByText('Dec')).toHaveAttribute('text-anchor', 'end')
+    expect(within(calendar).getByText('Dec')).toHaveAttribute('x', width)
+    expect(within(calendar).getByText('Nov')).toHaveAttribute('text-anchor', 'start')
+  })
+
   it('offers screen readers a table of monthly totals', () => {
     render(<ContributionCalendar data={{ total: 1, days: [day('2026-03-10', 1)] }} />)
     expect(screen.getByRole('img', { name: '1 contribution in the last year' })).toBeInTheDocument()

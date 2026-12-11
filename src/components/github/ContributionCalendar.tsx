@@ -8,6 +8,7 @@ const GAP = 3
 const STEP = CELL + GAP
 const LEFT = 30 // room for weekday labels
 const TOP = 18 // room for month labels
+const MONTH_LABEL = 18 // width of a three-letter month name
 
 /** Opacity of the accent colour for each GitHub contribution level. */
 const LEVEL_OPACITY: Record<ContributionLevel, number> = { 0: 0, 1: 0.3, 2: 0.52, 3: 0.76, 4: 1 }
@@ -150,17 +151,22 @@ export function ContributionCalendar({ data }: ContributionCalendarProps) {
           aria-labelledby={titleId}
           className="block h-auto w-full min-w-[640px]"
         >
-          {monthLabels.map((label) => (
-            <text
-              key={`${label.x}-${label.text}`}
-              x={label.x}
-              y={10}
-              className="fill-muted font-mono"
-              fontSize={9}
-            >
-              {label.text}
-            </text>
-          ))}
+          {monthLabels.map((label) => {
+            // A month that starts in the last columns would be cut off.
+            const clipped = label.x + MONTH_LABEL > width
+            return (
+              <text
+                key={`${label.x}-${label.text}`}
+                x={clipped ? width : label.x}
+                textAnchor={clipped ? 'end' : 'start'}
+                y={10}
+                className="fill-muted font-mono"
+                fontSize={9}
+              >
+                {label.text}
+              </text>
+            )
+          })}
           {[
             ['Mon', 1],
             ['Wed', 3],
