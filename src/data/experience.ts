@@ -66,13 +66,14 @@ export const experience: ExperienceEntry[] = [
 
 export const education: EducationEntry[] = [
   {
-    credential: 'Graduate studies planned — Spring 2027',
-    status: 'Planned',
-  },
-  {
     credential: 'B.S. Computer Science',
     institution: 'Middle Tennessee State University',
     date: 'May 2026',
     status: 'Completed',
+  },
+  {
+    credential: 'Graduate studies',
+    date: 'Spring 2027',
+    status: 'Planned',
   },
 ]
