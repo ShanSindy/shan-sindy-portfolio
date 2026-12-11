@@ -27,10 +27,11 @@ export const github = {
   reposUrl: `https://api.github.com/users/${username}/repos?per_page=100&sort=pushed`,
 
   /**
-   * Streak and yearly-total tiles. Off, so the homepage does not present
-   * commit counts as a measure of ability.
+   * Yearly total and streak tiles above the calendar. Every figure is worked
+   * out from the same contribution snapshot as the calendar, and the period
+   * they cover is shown with them.
    */
-  showStats: false as boolean,
+  showStats: true as boolean,
 
   /** Repository cards. Off, because the Projects section already features them. */
   showRepos: false as boolean,

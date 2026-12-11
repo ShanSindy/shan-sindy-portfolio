@@ -160,7 +160,7 @@ test('keyboard: skip link, header tab order and visible focus', async ({ page })
     // Chromium adds a space before the visually hidden (absolutely positioned)
     // suffix, giving "Shan Sindy , back to top"; screen readers do not voice it.
     page.getByRole('link', { name: /^Shan Sindy ?, back to top$/ }),
-    ...['Projects', 'Skills', 'Experience', 'Contact'].map((name) =>
+    ...['About', 'Projects', 'Skills', 'Experience', 'Contact'].map((name) =>
       primary.getByRole('link', { name, exact: true }),
     ),
     page.getByRole('banner').getByRole('link', { name: 'GitHub profile (opens in a new tab)' }),
@@ -210,7 +210,7 @@ test.describe('mobile menu at 390x844', () => {
 
     // Escape closes it and returns focus to the button.
     await page.keyboard.press('Tab')
-    await expect(menu.getByRole('link', { name: 'Projects', exact: true })).toBeFocused()
+    await expect(menu.getByRole('link', { name: 'About', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(menu).toBeHidden()

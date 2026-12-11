@@ -42,13 +42,7 @@ function ProfileCard() {
 function CalendarSkeleton() {
   return (
     <div aria-hidden="true" className="animate-pulse">
-      {github.showStats && (
-        <div className="mb-8 grid gap-3 sm:gap-4 md:grid-cols-3">
-          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-        </div>
-      )}
+      {github.showStats && <div className="mb-6 h-[13.25rem] rounded-xl bg-sunken/80 sm:h-[12.5rem] md:h-[9.5rem]" />}
       <div className="flex h-7 items-center">
         <div className="h-5 w-64 max-w-full rounded-md bg-sunken" />
       </div>
@@ -123,7 +117,7 @@ function ContributionsBody({ data, updatedAt }: { data: ContributionData; update
   return (
     <>
       {github.showStats && (
-        <div className="mb-8">
+        <div className="mb-6">
           <ContributionStats streaks={stats.streaks} yearTotal={stats.yearTotal} year={stats.year} />
         </div>
       )}

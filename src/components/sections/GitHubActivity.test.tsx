@@ -194,7 +194,7 @@ describe('GitHubActivity', () => {
     }
   })
 
-  it('by default shows only the calendar, with no stats, repository cards or repository request', async () => {
+  it('with the stats and repository cards switched off, shows only the calendar', async () => {
     shown.stats = false
     shown.repos = false
     respond('contributions', contributions)
@@ -205,6 +205,44 @@ describe('GitHubActivity', () => {
     expect(screen.queryByText(/featured repositor/i)).not.toBeInTheDocument()
     expect(requests('repos')).toBe(0)
     expect(statusText()).toBe('GitHub contribution activity loaded.')
+  })
+
+  it('shows the total and both streaks above the calendar, from the same data', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(at('2026-10-05T12:00:00Z'))
+      // A quiet year until Oct 1-2 (active), Oct 3 (empty) and Oct 4-5 (active, today).
+      const counts = [...Array<number>(273).fill(0), 2, 1, 0, 1, 3]
+      respond('contributions', ok(contributionsPayload(run('2026-01-01', counts), 7)))
+      respond('repos', repos)
+      render(<GitHubActivity />)
+
+      const total = (await screen.findByText('Contributions in 2026')).closest('div')!
+      expect(total).toHaveTextContent('7 contributions')
+      expect(screen.getByText('Current streak').closest('div')).toHaveTextContent('2 days')
+      expect(screen.getByText('Longest streak').closest('div')).toHaveTextContent('2 days')
+      expect(screen.getByText(/not all time/i)).toBeInTheDocument()
+
+      const calendar = screen.getByRole('img', { name: '7 contributions in the last year' })
+      expect(total.compareDocumentPosition(calendar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows no statistics, and no zeros, while the data is loading or has failed', async () => {
+    const request = deferred<Response>()
+    respond('contributions', () => request.promise, () => Promise.reject(new TypeError('Failed to fetch')))
+    respond('repos', repos)
+    const user = userEvent.setup()
+    render(<GitHubActivity />)
+    expect(screen.queryByText('Current streak')).not.toBeInTheDocument()
+
+    request.reject(new TypeError('Failed to fetch'))
+    expect(await screen.findByText('Contribution activity is unavailable right now.')).toBeInTheDocument()
+    expect(screen.queryByText('Current streak')).not.toBeInTheDocument()
+    expect(screen.queryByText(/\b0 days\b/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
   })
 
   it('recovers from a rendering error without requesting the data again', async () => {
