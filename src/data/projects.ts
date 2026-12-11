@@ -62,11 +62,17 @@ export interface Project {
   }
 }
 
-const shot = (large: string, small: string, alt: string, caption: string): Screenshot => ({
+const shot = (
+  large: string,
+  small: string,
+  alt: string,
+  caption: string,
+  [width, height]: [number, number] = [1440, 900],
+): Screenshot => ({
   src: large,
-  srcSet: `${small} 800w, ${large} 1440w`,
-  width: 1440,
-  height: 900,
+  srcSet: `${small} 800w, ${large} ${width}w`,
+  width,
+  height,
   alt,
   caption,
 })
@@ -85,6 +91,7 @@ const dffOverview = shot(
   dffOverview800,
   'Apache Superset executive overview with net sales, revenue, orders and a daily sales chart',
   'Executive overview dashboard in Apache Superset, built on synthetic retail data.',
+  [1425, 832],
 )
 
 export const projects: Project[] = [
@@ -244,7 +251,7 @@ export const projects: Project[] = [
         },
         {
           title: 'Measure before tuning',
-          body: 'Query plans showed that PostgreSQL’s just-in-time compiler and an unfiltered view made incremental builds slow; both were changed and re-measured.',
+          body: 'Query plans showed that PostgreSQL’s just-in-time compiler and an unfiltered view made incremental builds slow; both were changed and re-measured. On 3.86 million rows, an incremental build went from 17.2 to 11.8 seconds.',
         },
       ],
       screenshots: [
@@ -254,12 +261,14 @@ export const projects: Project[] = [
           dffOperations800,
           'Superset data operations dashboard showing accepted and rejected rows and rejection rules',
           'Data operations: accepted and rejected rows, and which rules rejected them.',
+          [1425, 832],
         ),
         shot(
           dffAirflow1440,
           dffAirflow800,
           'Apache Airflow view of the pipeline with check, ingest, transform and reconcile tasks all successful',
           'Airflow pipeline run. Its long duration is the computer sleeping mid-run; the retry confirmed the load and the pipeline continued.',
+          [1440, 718],
         ),
       ],
       verification: [
@@ -271,7 +280,7 @@ export const projects: Project[] = [
       ],
       limitations: [
         'One machine, local access only, batch processing and synthetic data. It is not a production system.',
-        'No TLS, secrets are local files, and upstream container images still carry known advisories.',
+        'No TLS and secrets are local files. The Superset 6.1.0 image still has unresolved critical and high advisories, mostly in libraries it pins, so it is kept to local access.',
         'An incremental build still costs most of a full rebuild.',
         'CI runs the pipeline once on a tiny dataset; it does not render dashboards, run the Airflow scheduler or test recovery.',
         'No independent code or security review.',

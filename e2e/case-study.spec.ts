@@ -52,6 +52,14 @@ for (const slug of slugs) {
     await expect(page.getByRole('heading', { level: 1, name: names[slug] })).toBeVisible()
     await expect(page).toHaveTitle(new RegExp(`${names[slug]} case study`))
     await expectImagesLoad(page)
+    // The declared size reserves each image's space, so it must match the file's shape.
+    const distorted = await page.locator('main img').evaluateAll((images: HTMLImageElement[]) =>
+      images
+        .filter((img) => Math.abs(img.naturalWidth / img.naturalHeight - img.width / img.height) > 0.01 ||
+          Math.abs(img.naturalWidth / img.naturalHeight - Number(img.getAttribute('width')) / Number(img.getAttribute('height'))) > 0.01)
+        .map((img) => img.src),
+    )
+    expect(distorted).toEqual([])
     await axe(page, `${slug} dark`)
 
     await page.getByRole('button', { name: 'Light theme' }).click()

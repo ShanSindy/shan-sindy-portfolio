@@ -28,8 +28,9 @@ describe('featured projects', () => {
         project.repoUrl,
       )
       const image = within(card).getByRole('img', { name: project.cover.alt })
-      expect(image).toHaveAttribute('width', '1440')
-      expect(image).toHaveAttribute('height', '900')
+      // Declared sizes stop layout shift; the browser tests check them against the files.
+      expect(image).toHaveAttribute('width', String(project.cover.width))
+      expect(image).toHaveAttribute('height', String(project.cover.height))
     }
   })
 
