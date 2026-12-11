@@ -59,7 +59,7 @@ test.describe('figures', () => {
     await expect(tile(page, 'Current streak')).toContainText(/Nov 15\s*–\s*20, 2026/)
     await expect(tile(page, 'Longest streak')).toContainText('10 days')
     await expect(tile(page, 'Longest streak')).toContainText(/Oct 1\s*–\s*10, 2026/)
-    await expect(page.getByText(/not all time/)).toContainText(/Nov 15, 2025\s*–\s*Nov 20, 2026/)
+    await expect(page.getByText(/not all time|empty today/)).toHaveCount(0)
     // The same snapshot feeds the calendar below.
     await expect(page.getByRole('img', { name: /contributions in the last year/ })).toBeVisible()
   })

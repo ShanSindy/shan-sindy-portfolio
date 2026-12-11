@@ -42,7 +42,7 @@ function ProfileCard() {
 function CalendarSkeleton() {
   return (
     <div aria-hidden="true" className="animate-pulse">
-      {github.showStats && <div className="mb-6 h-[13.25rem] rounded-xl bg-sunken/80 sm:h-[12.5rem] md:h-[9.5rem]" />}
+      {github.showStats && <div className="mb-6 h-[9.5rem] rounded-xl bg-sunken/80 sm:h-[10rem] md:h-[7rem]" />}
       <div className="flex h-7 items-center">
         <div className="h-5 w-64 max-w-full rounded-md bg-sunken" />
       </div>

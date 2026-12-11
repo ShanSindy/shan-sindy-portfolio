@@ -127,15 +127,13 @@ describe('ContributionStats streaks', () => {
     for (const label of ['Current streak', 'Longest streak']) {
       expect(stat(label)).toEqual({ value: 'Unavailable', detail: 'Streak data is unavailable.', caption: 'Not available' })
     }
-    expect(screen.queryByText(/not all time/i)).not.toBeInTheDocument()
   })
 
-  it('names the reporting period and says streaks are not all-time records', () => {
+  it('shows no explanatory paragraph, but still tells screen readers the period the streaks were calculated from', () => {
     renderStats(interrupted)
-    const note = screen.getByText(/not all time/i)
-    expect(note).toHaveTextContent(/Oct 1, 2026\s*–\s*Nov 20, 2026/)
-    expect(note).toHaveTextContent(/UTC/)
-    expect(note).toHaveTextContent(/empty today does not end the current streak/i)
+    expect(screen.queryByText(/not all time/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/empty today/i)).not.toBeInTheDocument()
+    expect(stat('Longest streak').detail).toMatch(/Calculated from Oct 1\s*–\s*Nov 20, 2026/)
   })
 
   it('shows the period the total covers', () => {
