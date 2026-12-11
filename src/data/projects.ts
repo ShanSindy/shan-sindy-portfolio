@@ -263,7 +263,7 @@ export const projects: Project[] = [
         ),
       ],
       verification: [
-        'An end-to-end run from a fresh clone passed all 25 checks (10 December 2026).',
+        'An end-to-end run from a fresh clone passed all 25 checks (11 December 2026).',
         'It loaded about 1.08 million rows, rejected all 1,199 injected defects, and a repeat run duplicated nothing.',
         'A backup was restored into a separate environment and verified.',
         'After the computer slept during a run, Airflow retried and recovered with no manual step.',
@@ -273,7 +273,7 @@ export const projects: Project[] = [
         'One machine, local access only, batch processing and synthetic data. It is not a production system.',
         'No TLS, secrets are local files, and upstream container images still carry known advisories.',
         'An incremental build still costs most of a full rebuild.',
-        'CI does not start the full stack or render the dashboards.',
+        'CI runs the pipeline once on a tiny dataset; it does not render dashboards, run the Airflow scheduler or test recovery.',
         'No independent code or security review.',
       ],
     },
