@@ -6,5 +6,6 @@ test('serves the production build with mocked GitHub data and a fixed clock @smo
   await page.locator('#github').scrollIntoViewIfNeeded()
   await expect(page.getByRole('status').filter({ hasText: 'GitHub contribution activity loaded.' })).toBeAttached()
   expect(githubMock.requests('contributions')).toBe(1)
-  expect(githubMock.requests('repos')).toBe(1)
+  // Repository cards are off by default, so their data is never requested.
+  expect(githubMock.requests('repos')).toBe(0)
 })

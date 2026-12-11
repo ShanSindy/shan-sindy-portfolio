@@ -8,7 +8,7 @@ import { expect, openHome, test } from './fixtures'
 /** Content that motion fades in, as the reduced-motion and axe tests select it. */
 const revealSelector = 'main [style*="opacity"]:not([aria-hidden="true"])'
 
-const sectionIds = ['about', 'projects', 'github', 'skills', 'experience', 'education', 'contact']
+const sectionIds = ['projects', 'skills', 'experience', 'github', 'contact']
 
 /** The element's opacity multiplied through its ancestors: what is actually painted. */
 const paintedOpacity = (page: Page, selector: string) =>
@@ -46,7 +46,7 @@ test.describe('print', () => {
         }),
       revealSelector,
     )
-    expect(styles.length).toBeGreaterThan(40)
+    expect(styles.length).toBeGreaterThan(15)
     // An identity matrix is the same as no transform.
     const identity = new Set(['none', 'matrix(1, 0, 0, 1, 0, 0)'])
     expect(styles.filter((s) => s.opacity !== '1' || !identity.has(s.transform))).toEqual([])

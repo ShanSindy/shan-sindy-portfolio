@@ -26,6 +26,15 @@ export const github = {
   /** GitHub's public REST API. Unauthenticated: 60 requests/hour per visitor. */
   reposUrl: `https://api.github.com/users/${username}/repos?per_page=100&sort=pushed`,
 
+  /**
+   * Streak and yearly-total tiles. Off, so the homepage does not present
+   * commit counts as a measure of ability.
+   */
+  showStats: false as boolean,
+
+  /** Repository cards. Off, because the Projects section already features them. */
+  showRepos: false as boolean,
+
   /** Repositories to show first, if public. Others follow by most recent push. */
   priorityRepos: ['medibridge-healthcare-platform'],
 

@@ -6,6 +6,12 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // One HTML page per case study, so each has its own address and metadata.
+  build: {
+    rollupOptions: {
+      input: ['index.html', 'projects/medibridge/index.html', 'projects/dataflowfoundry/index.html'],
+    },
+  },
   // Tests (Vitest), in two projects: the data and calculation modules run in
   // Node, and components and hooks run in a simulated DOM (jsdom).
   test: {

@@ -87,17 +87,28 @@ separate from the Vitest suite.
 
 All copy lives in `src/data/`, separate from the components:
 
-| File            | Content                                          |
-| --------------- | ------------------------------------------------ |
-| `profile.ts`    | Name, hero text, About paragraphs, contact links |
-| `focus.ts`      | Areas of work listed in the About section        |
-| `projects.ts`   | MediBridge showcase, case study, dashboard preview |
-| `skills.ts`     | Skill groups by discipline                       |
-| `experience.ts` | Work history, award and education                |
-| `navigation.ts` | Header links                                     |
+| File            | Content                                              |
+| --------------- | ---------------------------------------------------- |
+| `profile.ts`    | Name, header wording, background and contact text    |
+| `projects.ts`   | Featured projects: homepage cards and case studies   |
+| `skills.ts`     | Skill categories                                     |
+| `experience.ts` | Work history, award and education                    |
+| `navigation.ts` | Header links                                         |
+| `github.ts`     | GitHub section settings (stats and cards are off)    |
 
-Keep every statement factual. The MediBridge case study describes what is in
-the public repository, so update `projects.ts` when the project changes.
+Keep every statement factual. Case studies describe what is in each public
+repository, so update `projects.ts` when a project changes.
+
+### Adding a finished project
+
+1. Add an entry to `src/data/projects.ts` (add its slug and accent to the
+   `Project` type, an accent colour in `src/index.css` and `src/components/ui/accent.ts`).
+2. Copy a page in `projects/` to `projects/<slug>/index.html` and change its
+   title, description and `data-project`.
+3. Add that page to `build.rollupOptions.input` in `vite.config.ts`.
+
+Screenshots in `src/assets/images/projects/` are WebP at 1440 and 800 px wide,
+captured from the running local demos with synthetic data.
 
 ## Adding the resume
 
@@ -119,12 +130,15 @@ src/
   components/
     hero/       Portrait with glowing ring, orbiting arc, float and pointer parallax
     layout/     Header, mobile menu, theme toggle, footer
-    project/    MediBridge dashboard preview, architecture diagram, case study
+    project/    Case study page
     sections/   One component per page section
     ui/         Shared building blocks (Section, Reveal, ButtonLink, Tag, IconTile)
+  assets/       Portrait, skyline and project screenshots
   data/         Site content
   hooks/        useTheme, useActiveSection
-  index.css     Tailwind import, design tokens, glass/glow utilities, keyframes
+  index.css     Tailwind import, design tokens, surface utilities, keyframes
+  main.tsx      Homepage entry; case.tsx is the case study entry
+projects/       One HTML page per case study
 ```
 
 Colours are defined once as CSS variables in `src/index.css` and exposed to

@@ -68,8 +68,8 @@ describe('Header mobile menu', () => {
     const outside = screen.getByRole('button', { name: 'Outside' })
 
     await user.click(menuButton)
-    fireEvent.pointerDown(within(mobileMenu).getByRole('link', { name: 'About' }))
-    act(() => within(mobileMenu).getByRole('link', { name: 'About' }).focus())
+    fireEvent.pointerDown(within(mobileMenu).getByRole('link', { name: 'Projects' }))
+    act(() => within(mobileMenu).getByRole('link', { name: 'Projects' }).focus())
     expect(mobileMenu).toBeVisible()
 
     fireEvent.pointerDown(outside)
@@ -107,12 +107,12 @@ describe('Header navigation', () => {
     observers[0].report([[document.getElementById('skills')!, true]])
     expect(current()).toEqual(['#skills', '#skills'])
     expect(within(primary).getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'location')
-    expect(within(primary).getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current')
+    expect(within(primary).getByRole('link', { name: 'Projects' })).not.toHaveAttribute('aria-current')
 
     observers[0].report([
       [document.getElementById('skills')!, false],
-      [document.getElementById('education')!, true],
+      [document.getElementById('experience')!, true],
     ])
-    expect(current()).toEqual(['#education', '#education'])
+    expect(current()).toEqual(['#experience', '#experience'])
   })
 })
