@@ -180,12 +180,6 @@ export function ContributionStats({ streaks, yearTotal, year }: ContributionStat
           caption={longestCaption}
         />
       </dl>
-      {streaks && (
-        <p className="mt-2 text-xs text-muted">
-          Streaks are counted from GitHub’s calendar for {formatDate(streaks.periodStart)} –{' '}
-          {formatDate(streaks.periodEnd)} (UTC dates), not all time. An empty today does not end the current streak.
-        </p>
-      )}
     </div>
   )
 }

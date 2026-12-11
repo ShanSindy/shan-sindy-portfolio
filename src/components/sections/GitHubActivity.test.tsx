@@ -221,7 +221,7 @@ describe('GitHubActivity', () => {
       expect(total).toHaveTextContent('7 contributions')
       expect(screen.getByText('Current streak').closest('div')).toHaveTextContent('2 days')
       expect(screen.getByText('Longest streak').closest('div')).toHaveTextContent('2 days')
-      expect(screen.getByText(/not all time/i)).toBeInTheDocument()
+      expect(screen.queryByText(/not all time/i)).not.toBeInTheDocument()
 
       const calendar = screen.getByRole('img', { name: '7 contributions in the last year' })
       expect(total.compareDocumentPosition(calendar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
