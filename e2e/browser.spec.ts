@@ -113,7 +113,7 @@ test.describe('active navigation', () => {
         reached.push(item.id)
       }
       // Every section above the last is tall enough to reach the band.
-      expect(reached).toEqual(['projects', 'skills', 'experience'])
+      expect(reached).toEqual(['top', 'projects', 'skills', 'experience'])
 
       // At the bottom of the page the last section is current.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
@@ -129,9 +129,9 @@ test.describe('active navigation', () => {
         await expect.poll(() => currentLinks(page), { message: `scrolled back to ${id}` }).toEqual([label])
       }
 
-      // Above the first section nothing is current.
+      // At the very top the introduction is in view, so About is current.
       await page.evaluate(() => window.scrollTo(0, 0))
-      await expect.poll(() => currentLinks(page)).toEqual([])
+      await expect.poll(() => currentLinks(page)).toEqual(['About'])
 
       // Clicking a link scrolls there and marks it.
       await desktopNav(page).getByRole('link', { name: 'Contact' }).click()

@@ -116,3 +116,19 @@ describe('Header navigation', () => {
     expect(current()).toEqual(['#experience', '#experience'])
   })
 })
+
+describe('Header About link', () => {
+  it.each([
+    ['the homepage', undefined, '#top'],
+    ['a case study page', '/', '/#top'],
+  ])('is the first navigation link and goes to the top of the homepage from %s', (_page, base, href) => {
+    render(<Header theme="dark" onToggleTheme={() => {}} base={base} />)
+    const links = within(screen.getByRole('navigation', { name: 'Primary' })).getAllByRole('link')
+    expect(links[0]).toHaveTextContent('About')
+    expect(links[0]).toHaveAttribute('href', href)
+    // The mobile menu offers the same link.
+    const mobile = within(document.getElementById('mobile-menu')!).getAllByRole('link', { hidden: true })
+    expect(mobile[0]).toHaveTextContent('About')
+    expect(mobile[0]).toHaveAttribute('href', href)
+  })
+})
