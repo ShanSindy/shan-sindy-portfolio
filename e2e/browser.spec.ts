@@ -73,7 +73,7 @@ test.describe('static sections', () => {
     await openStill(page)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
-    for (const id of ['about', 'projects', 'skills', 'experience', 'education', 'contact']) {
+    for (const id of ['projects', 'skills', 'experience', 'contact']) {
       const section = page.locator(`section#${id}`)
       await section.scrollIntoViewIfNeeded()
       const heading = section.locator(`h2#${id}-heading`)
@@ -112,15 +112,15 @@ test.describe('active navigation', () => {
         await expect.poll(() => currentLinks(page), { message: `scrolled to ${item.id}` }).toEqual([item.label])
         reached.push(item.id)
       }
-      // At least the first five sections are tall enough to reach the band.
-      expect(reached.slice(0, 5)).toEqual(['about', 'projects', 'github', 'skills', 'experience'])
+      // Every section above the last is tall enough to reach the band.
+      expect(reached).toEqual(['projects', 'skills', 'experience'])
 
       // At the bottom of the page the last section is current.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       await expect.poll(() => currentLinks(page)).toEqual(['Contact'])
 
       // Scrolling back up moves the marker back.
-      for (const id of ['skills', 'about']) {
+      for (const id of ['skills', 'projects']) {
         await page.evaluate((sectionId) => {
           const top = document.getElementById(sectionId)!.getBoundingClientRect().top + window.scrollY
           window.scrollTo(0, Math.round(top - window.innerHeight * 0.2))
@@ -178,8 +178,8 @@ test.describe('mobile menu', () => {
     await expect(menu).toBeHidden()
   })
 
-  test('fits a short 844x390 landscape screen and scrolls inside itself', async ({ page }) => {
-    await page.setViewportSize({ width: 844, height: 390 })
+  test('fits a short 568x320 landscape screen and scrolls inside itself', async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 })
     await openStill(page)
 
     await menuButton(page).click()
@@ -191,19 +191,19 @@ test.describe('mobile menu', () => {
       const rect = el.getBoundingClientRect()
       return { bottom: rect.bottom, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }
     })
-    expect(geometry.bottom).toBeLessThanOrEqual(390 + 0.5)
+    expect(geometry.bottom).toBeLessThanOrEqual(320 + 0.5)
     expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight)
 
-    // The last link is out of view at first, and reachable by scrolling the menu.
-    const contact = menu.getByRole('link', { name: 'Contact' })
-    await expect(contact).not.toBeInViewport({ ratio: 1 })
-    await contact.scrollIntoViewIfNeeded()
-    await expect(contact).toBeInViewport({ ratio: 1 })
+    // The last item is out of view at first, and reachable by scrolling the menu.
+    const resume = menu.getByRole('link', { name: /Resume/ })
+    await expect(resume).not.toBeInViewport({ ratio: 1 })
+    await resume.scrollIntoViewIfNeeded()
+    await expect(resume).toBeInViewport({ ratio: 1 })
     expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
     // Scrolling the menu does not scroll the page behind it.
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
-    await contact.click()
+    await menu.getByRole('link', { name: 'Contact' }).click()
     await expect(menu).toBeHidden()
     await expect(page).toHaveURL(/#contact$/)
     await expect(page.locator('#contact-heading')).toBeInViewport()

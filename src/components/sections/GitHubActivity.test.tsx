@@ -21,6 +21,23 @@ vi.mock('../../lib/github', async (importOriginal) => {
   }
 })
 
+// The stats and repository cards are off by default; tests choose.
+const shown = vi.hoisted(() => ({ stats: true, repos: true }))
+vi.mock('../../data/github', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../data/github')>()
+  return {
+    github: {
+      ...actual.github,
+      get showStats() {
+        return shown.stats
+      },
+      get showRepos() {
+        return shown.repos
+      },
+    },
+  }
+})
+
 // Lets a test make the calendar fail to render.
 const calendar = vi.hoisted(() => ({ broken: false }))
 vi.mock('../github/ContributionCalendar', async (importOriginal) => {
@@ -56,6 +73,8 @@ const repos = ok(reposBody)
 
 beforeEach(async () => {
   calendar.broken = false
+  shown.stats = true
+  shown.repos = true
   vi.resetModules()
   lib = await vi.importActual<GitHubModule>('../../lib/github')
 
@@ -173,6 +192,19 @@ describe('GitHubActivity', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('by default shows only the calendar, with no stats, repository cards or repository request', async () => {
+    shown.stats = false
+    shown.repos = false
+    respond('contributions', contributions)
+    render(<GitHubActivity />)
+
+    expect(await screen.findByRole('img', { name: '3 contributions in the last year' })).toBeInTheDocument()
+    expect(screen.queryByText(/streak/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/featured repositor/i)).not.toBeInTheDocument()
+    expect(requests('repos')).toBe(0)
+    expect(statusText()).toBe('GitHub contribution activity loaded.')
   })
 
   it('recovers from a rendering error without requesting the data again', async () => {

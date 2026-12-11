@@ -11,6 +11,8 @@ import { ThemeToggle } from './ThemeToggle'
 interface HeaderProps {
   theme: Theme
   onToggleTheme: () => void
+  /** Prefix for section links: empty on the homepage, "/" on other pages. */
+  base?: string
 }
 
 /** Opens the resume PDF in a new tab (the browser viewer offers download). */
@@ -20,7 +22,7 @@ const resumeLinkProps = {
   rel: 'noopener noreferrer',
 } as const
 
-export function Header({ theme, onToggleTheme }: HeaderProps) {
+export function Header({ theme, onToggleTheme, base = '' }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -71,7 +73,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <a
-          href="#top"
+          href={`${base}#top`}
           className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
         >
           <span
@@ -93,7 +95,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
               return (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
+                    href={`${base}#${item.id}`}
                     aria-current={active ? 'location' : undefined}
                     className={`relative rounded-lg px-3 py-2 text-sm transition-colors duration-200 hover:text-ink ${
                       active ? 'text-ink' : 'text-muted'
@@ -162,7 +164,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           {navItems.map((item) => (
             <li key={item.id}>
               <a
-                href={`#${item.id}`}
+                href={`${base}#${item.id}`}
                 aria-current={item.id === activeId ? 'location' : undefined}
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center justify-between border-b border-line py-3.5 text-base text-ink"

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>DataFlowFoundry case study | Shan Sindy</title>
+    <meta name="description" content="Case study: DataFlowFoundry, a personal data engineering project that loads, checks, models and reports synthetic retail and logistics data." />
+    <meta name="author" content="Shan Sindy" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#050b0d" />
+
+    <!-- Open Graph / social sharing.
+         After the first deploy, add og:url, og:image and a canonical link
+         using the final domain (see README, "Before going live"). -->
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Shan Sindy" />
+    <meta property="og:title" content="DataFlowFoundry case study | Shan Sindy" />
+    <meta property="og:description" content="Case study: DataFlowFoundry, a personal data engineering project that loads, checks, models and reports synthetic retail and logistics data." />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Dark is the default theme. Apply a saved light preference before
+         first paint to avoid a flash, and match the browser bar to it. The
+         colours are each theme's --canvas (src/index.css, src/hooks/useTheme.ts). -->
+    <script>
+      (function () {
+        var light = false
+        try {
+          light = localStorage.getItem('theme') === 'light'
+        } catch (e) {
+          /* storage unavailable: stay on the dark theme */
+        }
+        if (!light) document.documentElement.classList.add('dark')
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', light ? '#f1f7f7' : '#050b0d')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root" data-project="dataflowfoundry"></div>
+    <noscript>
+      Shan Sindy's portfolio needs JavaScript to display. You can reach Shan at
+      shansindy.tech@gmail.com or github.com/ShanSindy.
+    </noscript>
+    <script type="module" src="/src/case.tsx"></script>
+  </body>
+</html>

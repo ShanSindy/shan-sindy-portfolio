@@ -30,19 +30,19 @@ export function Section({ id, label, heading, intro, children, className = '' }:
   const headingId = `${id}-heading`
 
   return (
-    <section id={id} aria-labelledby={headingId} className={`py-16 sm:py-24 ${className}`}>
+    <section id={id} aria-labelledby={headingId} className={`py-14 sm:py-20 ${className}`}>
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <Eyebrow>{label}</Eyebrow>
           <h2
             id={headingId}
-            className="mt-4 max-w-3xl font-display text-3xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem]"
+            className="mt-3 max-w-3xl font-display text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
           >
             {heading}
           </h2>
-          {intro && <p className="mt-4 max-w-2xl text-lg text-pretty text-muted">{intro}</p>}
+          {intro && <p className="mt-3 max-w-[65ch] text-pretty text-muted">{intro}</p>}
         </Reveal>
-        <div className="mt-10 sm:mt-12">{children}</div>
+        <div className="mt-8 sm:mt-10">{children}</div>
       </div>
     </section>
   )

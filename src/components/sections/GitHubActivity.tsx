@@ -20,25 +20,14 @@ function ProfileCard() {
       href={github.profileUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="group glass glow-hover relative flex h-full flex-col justify-between gap-8 overflow-hidden rounded-2xl p-6 sm:p-7"
+      className="panel group flex h-full flex-col justify-between gap-6 rounded-2xl p-6 transition-colors duration-200 hover:border-accent"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-accent/15 blur-3xl"
-      />
-      <div className="relative">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-14 items-center justify-center rounded-2xl border border-accent/40 bg-accent/10 text-accent shadow-[0_0_24px_-6px_var(--glow)]"
-        >
-          <GitHubIcon className="size-7" />
-        </span>
-        <p className="mt-5 font-display text-2xl font-semibold tracking-tight text-ink">
-          @{github.username}
-        </p>
+      <div>
+        <GitHubIcon className="size-7 text-accent" />
+        <p className="mt-4 font-display text-xl font-semibold tracking-tight text-ink">@{github.username}</p>
         <p className="mt-1 font-mono text-xs text-muted">github.com/{github.username}</p>
       </div>
-      <span className="relative inline-flex items-center gap-2 text-sm font-medium text-accent">
+      <span className="inline-flex items-center gap-2 text-sm font-medium text-accent">
         View GitHub Profile
         <ArrowUpRight
           aria-hidden="true"
@@ -53,12 +42,14 @@ function ProfileCard() {
 function CalendarSkeleton() {
   return (
     <div aria-hidden="true" className="animate-pulse">
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
-        <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-        <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-        <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
-      </div>
-      <div className="mt-8 flex h-7 items-center">
+      {github.showStats && (
+        <div className="mb-8 grid gap-3 sm:gap-4 md:grid-cols-3">
+          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
+          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
+          <div className="h-[7.75rem] rounded-xl bg-sunken/80" />
+        </div>
+      )}
+      <div className="flex h-7 items-center">
         <div className="h-5 w-64 max-w-full rounded-md bg-sunken" />
       </div>
       <div className="mt-4 overflow-hidden pb-2">
@@ -101,8 +92,8 @@ function CalendarFallback({ title, onRetry }: { title: string; onRetry?: () => v
     <div className="flex h-full flex-col items-start justify-center gap-3 py-6">
       <p className="font-display text-lg font-semibold text-ink">{title}</p>
       <p className="max-w-md text-sm text-muted">
-        The live calendar, yearly total and streaks couldn’t be shown. My full, up-to-date
-        activity is on my GitHub profile.
+        The live calendar couldn’t be shown. My full, up-to-date activity is on my GitHub
+        profile.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         {onRetry && <RetryButton onRetry={onRetry} />}
@@ -131,17 +122,19 @@ function ContributionsBody({ data, updatedAt }: { data: ContributionData; update
 
   return (
     <>
-      <ContributionStats streaks={stats.streaks} yearTotal={stats.yearTotal} year={stats.year} />
-      <div className="mt-8">
-        <ContributionCalendar data={data} />
-      </div>
+      {github.showStats && (
+        <div className="mb-8">
+          <ContributionStats streaks={stats.streaks} yearTotal={stats.yearTotal} year={stats.year} />
+        </div>
+      )}
+      <ContributionCalendar data={data} />
     </>
   )
 }
 
 function ContributionsCard({ contributions }: { contributions: RemoteData<ContributionData> }) {
   return (
-    <div className="glass h-full rounded-2xl p-5 sm:p-7">
+    <div className="panel h-full rounded-2xl p-5 sm:p-7">
       <h3 className="font-mono text-xs tracking-[0.2em] text-muted uppercase">Contributions</h3>
       <div className="mt-4">
         {contributions.status === 'loading' && <CalendarSkeleton />}
@@ -166,7 +159,7 @@ function ContributionsCard({ contributions }: { contributions: RemoteData<Contri
 
 function ReposUnavailable({ title, onRetry }: { title: string; onRetry: () => void }) {
   return (
-    <div className="glass mt-5 flex flex-col items-start gap-3 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="panel mt-5 flex flex-col items-start gap-3 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <p className="text-sm text-muted">{title}</p>
       <div className="flex flex-wrap items-center gap-4">
         <RetryButton onRetry={onRetry} />
@@ -191,7 +184,7 @@ function FeaturedRepos({ repos }: { repos: RemoteData<Repo[]> }) {
         </h3>
       </Reveal>
       {repos.status === 'loading' && (
-        <div aria-hidden="true" className="glass mt-5 h-[13.5rem] animate-pulse rounded-2xl md:h-[7.5rem]" />
+        <div aria-hidden="true" className="panel mt-5 h-[13.5rem] animate-pulse rounded-2xl md:h-[7.5rem]" />
       )}
       {repos.status === 'error' && (
         // Retrying reloads only the repositories, never the contributions.
@@ -232,7 +225,7 @@ function activityStatus(contributions: RemoteData<ContributionData>, repos: Remo
     error: 'GitHub contribution activity is unavailable.',
   }[contributions.status]
   const reposText =
-    repos.status === 'success' && repos.data.length === 0
+    !github.showRepos || (repos.status === 'success' && repos.data.length === 0)
       ? ''
       : {
           loading: 'Loading featured repositories.',
@@ -280,14 +273,14 @@ export function GitHubActivity() {
   // rendering error never reloads it, and retrying the repositories never
   // reloads the contributions.
   const contributions = useRemoteData(loadContributions, enabled, github.refreshMinutes * 60_000)
-  const repos = useRemoteData(loadFeaturedRepos, enabled)
+  const repos = useRemoteData(loadFeaturedRepos, enabled && github.showRepos)
 
   return (
     <Section
       id="github"
-      label="Development activity"
-      heading="GitHub Activity"
-      intro="A look at my projects, contributions, and ongoing development."
+      label="Elsewhere"
+      heading="On GitHub"
+      intro="Source code for both projects and this site, with recent activity."
     >
       <div ref={ref}>
         <p role="status" className="sr-only">
@@ -301,7 +294,7 @@ export function GitHubActivity() {
             <ContributionsCard contributions={contributions} />
           </Reveal>
         </div>
-        <FeaturedRepos repos={repos} />
+        {github.showRepos && <FeaturedRepos repos={repos} />}
       </div>
     </Section>
   )

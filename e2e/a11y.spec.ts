@@ -93,7 +93,7 @@ async function expectSettled(page: Page, scope: string) {
 /** Waits for both GitHub sources to load (status region text). */
 async function expectGitHubLoaded(page: Page) {
   await expect(page.locator('#github [role="status"]')).toHaveText(
-    'GitHub contribution activity loaded. Featured repositories loaded.',
+    'GitHub contribution activity loaded.',
   )
 }
 
@@ -160,7 +160,7 @@ test('keyboard: skip link, header tab order and visible focus', async ({ page })
     // Chromium adds a space before the visually hidden (absolutely positioned)
     // suffix, giving "Shan Sindy , back to top"; screen readers do not voice it.
     page.getByRole('link', { name: /^Shan Sindy ?, back to top$/ }),
-    ...['About', 'Projects', 'GitHub', 'Skills', 'Experience', 'Education', 'Contact'].map((name) =>
+    ...['Projects', 'Skills', 'Experience', 'Contact'].map((name) =>
       primary.getByRole('link', { name, exact: true }),
     ),
     page.getByRole('banner').getByRole('link', { name: 'GitHub profile (opens in a new tab)' }),
@@ -210,7 +210,7 @@ test.describe('mobile menu at 390x844', () => {
 
     // Escape closes it and returns focus to the button.
     await page.keyboard.press('Tab')
-    await expect(menu.getByRole('link', { name: 'About', exact: true })).toBeFocused()
+    await expect(menu.getByRole('link', { name: 'Projects', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(menu).toBeHidden()
@@ -250,7 +250,7 @@ test.describe('mobile menu at 390x844', () => {
 test('reduced motion: revealed content appears without a transform @smoke', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openHome(page)
-  // The repository cards are Reveal elements too, and only exist once loaded.
+  // Load the GitHub section first, so its content is part of the walk.
   await page.locator('#github').scrollIntoViewIfNeeded()
   await expectGitHubLoaded(page)
   // Brings each element to the middle of the viewport in turn (inside the
@@ -288,39 +288,34 @@ test('reduced motion: revealed content appears without a transform @smoke', asyn
 test.describe('GitHub Activity status and retry', () => {
   test('loading is announced in a single status region', async ({ page, githubMock }) => {
     const contributions = hold()
-    const repos = hold()
     githubMock.respond('contributions', { gate: contributions.gate })
-    githubMock.respond('repos', { gate: repos.gate })
 
     await openHome(page)
     await page.locator('#github').scrollIntoViewIfNeeded()
     const status = page.locator('#github [role="status"]')
     await expect(status).toHaveCount(1)
-    await expect(status).toHaveText('Loading GitHub contribution activity. Loading featured repositories.')
+    await expect(status).toHaveText('Loading GitHub contribution activity.')
     await expect.poll(() => githubMock.requests('contributions')).toBe(1)
 
     // Mark the node, so we can check it is the same element after the update.
     await status.evaluate((el) => el.setAttribute('data-a11y-marker', 'original'))
 
     contributions.release()
-    repos.release()
     await expectGitHubLoaded(page)
     await expect(page.locator('[role="status"][data-a11y-marker="original"]')).toHaveCount(1)
     await expect(page.locator('#github [role="status"]')).toHaveCount(1)
   })
 
-  test('contributions error: keyboard "Try again" retries only that source', async ({ page, githubMock }) => {
+  test('contributions error: keyboard "Try again" retries the request', async ({ page, githubMock }) => {
     githubMock.respond('contributions', { status: 500 })
 
     await openHome(page)
     await page.locator('#github').scrollIntoViewIfNeeded()
     const status = page.locator('#github [role="status"]')
-    await expect(status).toHaveText(
-      'GitHub contribution activity is unavailable. Featured repositories loaded.',
-    )
+    await expect(status).toHaveText('GitHub contribution activity is unavailable.')
     await status.evaluate((el) => el.setAttribute('data-a11y-marker', 'original'))
     expect(githubMock.requests('contributions')).toBe(1)
-    expect(githubMock.requests('repos')).toBe(1)
+    expect(githubMock.requests('repos')).toBe(0)
 
     const retry = page.locator('#github').getByRole('button', { name: 'Try again' })
     await expect(retry).toHaveCount(1)
@@ -334,22 +329,19 @@ test.describe('GitHub Activity status and retry', () => {
 
     await expectGitHubLoaded(page)
     expect(githubMock.requests('contributions')).toBe(2)
-    expect(githubMock.requests('repos')).toBe(1)
+    expect(githubMock.requests('repos')).toBe(0)
     await expect(page.locator('#github').getByRole('button', { name: 'Try again' })).toHaveCount(0)
     await expect(page.locator('[role="status"][data-a11y-marker="original"]')).toHaveCount(1)
   })
 
-  test('error state with both sources failing passes axe', async ({ page, githubMock }) => {
+  test('error state passes axe after walking the animated page', async ({ page, githubMock }) => {
     githubMock.respond('contributions', { status: 500 })
-    githubMock.respond('repos', { networkError: true })
     await openHome(page)
     await page.locator('#github').scrollIntoViewIfNeeded()
-    await expect(page.locator('#github [role="status"]')).toHaveText(
-      'GitHub contribution activity is unavailable. Featured repositories couldn’t be loaded.',
-    )
-    await expect(page.locator('#github').getByRole('button', { name: 'Try again' })).toHaveCount(2)
+    await expect(page.locator('#github [role="status"]')).toHaveText('GitHub contribution activity is unavailable.')
+    await expect(page.locator('#github').getByRole('button', { name: 'Try again' })).toHaveCount(1)
     await revealEverything(page)
     await expectTransitionsFinished(page)
-    await expectNoAxeViolations(page, 'GitHub error states, dark theme')
+    await expectNoAxeViolations(page, 'GitHub error state, dark theme')
   })
 })

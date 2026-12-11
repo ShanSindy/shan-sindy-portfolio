@@ -36,18 +36,13 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-heading" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
-          <div className="glass relative overflow-hidden rounded-3xl border-accent/30 p-6 shadow-[0_0_80px_-40px_var(--glow)] sm:p-10 lg:p-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-32 -right-24 size-80 rounded-full bg-accent/15 blur-3xl"
-            />
-
+          <div className="panel rounded-2xl p-6 sm:p-10">
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
                 <Eyebrow>Let’s connect</Eyebrow>
                 <h2
                   id="contact-heading"
-                  className="mt-4 font-display text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
+                  className="mt-3 font-display text-2xl leading-tight font-semibold tracking-tight sm:text-3xl"
                 >
                   {profile.contact.heading}
                 </h2>
@@ -60,7 +55,7 @@ export function Contact() {
                     <a
                       href={href}
                       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                      className="group glass glow-hover flex items-center gap-3 rounded-2xl p-4 sm:gap-4 sm:p-5"
+                      className="group flex items-center gap-3 rounded-xl border border-line p-4 transition-colors duration-200 hover:border-accent sm:gap-4"
                     >
                       <IconTile icon={icon} />
                       <span className="min-w-0 flex-1">

@@ -1,37 +1,32 @@
 import { skillGroups } from '../../data/skills'
-import { IconTile } from '../ui/IconTile'
 import { Reveal } from '../ui/Reveal'
 import { Section } from '../ui/Section'
 import { Tag } from '../ui/Tag'
 
 export function Skills() {
   return (
-    <Section
-      id="skills"
-      label="Technical skills"
-      heading="Skills, and where I’ve used them."
-      intro="Grouped by discipline. Each group notes the work behind it."
-    >
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {skillGroups.map((group, i) => (
-          <li key={group.discipline}>
-            <Reveal delay={(i % 3) * 80} className="glass glow-hover h-full rounded-2xl p-6">
-              <div className="flex items-center gap-3">
-                <IconTile icon={group.icon} />
-                <h3 className="font-display text-lg leading-tight font-semibold">{group.discipline}</h3>
-              </div>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <li key={skill}>
-                    <Tag>{skill}</Tag>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-sm text-pretty text-muted">{group.context}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
+    <Section id="skills" label="Toolkit" heading="Technical skills">
+      <Reveal>
+        <dl className="divide-y divide-line border-y border-line">
+          {skillGroups.map((group) => (
+            <div key={group.category} className="grid gap-3 py-5 md:grid-cols-12 md:gap-6">
+              <dt className="md:col-span-3">
+                <h3 className="font-display text-lg font-semibold">{group.category}</h3>
+              </dt>
+              <dd className="md:col-span-9">
+                <ul className="flex flex-wrap gap-2">
+                  {group.skills.map((skill) => (
+                    <li key={skill}>
+                      <Tag>{skill}</Tag>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-sm text-muted">{group.context}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
     </Section>
   )
 }
