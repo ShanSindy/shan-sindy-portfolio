@@ -29,9 +29,11 @@ async function expectNoAxeViolations(page: Page, label: string, { soft = false }
 /**
  * Content that motion fades in (Reveal and the hero entrance): motion writes an
  * inline opacity on it. Decorative, aria-hidden layers (the hero backdrop
- * settles at 0.9 on purpose) are not content and are left out.
+ * settles at 0.9 on purpose) and everything inside them, such as the travel
+ * globe's pointer-only markers that fade out on the far side, are not content
+ * and are left out.
  */
-const revealSelector = 'main [style*="opacity"]:not([aria-hidden="true"])'
+const revealSelector = 'main [style*="opacity"]:not([aria-hidden="true"], [aria-hidden="true"] *)'
 
 /**
  * Brings every Reveal wrapper to the middle of the viewport in turn and waits
@@ -83,7 +85,7 @@ async function expectSettled(page: Page, scope: string) {
             Array.from(document.querySelectorAll(selector)).filter(
               (el) => getComputedStyle(el).opacity !== '1',
             ).length,
-          `${scope} [style*="opacity"]:not([aria-hidden="true"])`,
+          `${scope} [style*="opacity"]:not([aria-hidden="true"], [aria-hidden="true"] *)`,
         ),
       { message: `every faded-in element in ${scope} is fully opaque` },
     )

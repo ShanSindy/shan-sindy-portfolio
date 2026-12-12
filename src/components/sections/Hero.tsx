@@ -54,7 +54,7 @@ export function Hero() {
       onPointerLeave={onPointerLeave}
       className="relative isolate overflow-x-clip"
     >
-      <div className="mx-auto max-w-7xl px-5 pt-14 pb-16 sm:px-8 sm:pt-20 lg:pt-28 lg:pb-24 xl:pt-32">
+      <div className="page-container pt-14 pb-16 sm:pt-20 lg:pt-28 lg:pb-24 xl:pt-32">
         <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <m.p
@@ -116,12 +116,12 @@ export function Hero() {
               image) sits just above the strip and the water stays behind it. */}
           <m.div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[calc(100%-3rem)] left-1/2 -z-10 aspect-[3/1] h-[240px] -translate-x-[57.3%] opacity-90 [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_86%,transparent),linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] sm:h-[300px] lg:bottom-full lg:h-auto lg:w-screen lg:max-w-[1320px] lg:-translate-x-1/2 lg:translate-y-[17%]"
+            className="pointer-events-none absolute bottom-[calc(100%-3rem)] left-1/2 -z-10 aspect-[3/1] h-[240px] -translate-x-[57.3%] opacity-90 [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_10%,#000_86%,transparent),linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] sm:h-[300px] lg:bottom-full lg:h-auto lg:w-screen lg:max-w-[min(2172px,max(1320px,72vw))] lg:-translate-x-1/2 lg:translate-y-[17%]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.9 }}
             transition={{ duration: 1.2, delay: 0.3, ease }}
           >
-            <SkylineBackdrop sizes="(min-width: 1024px) min(100vw, 1320px), (min-width: 640px) 900px, 720px" />
+            <SkylineBackdrop sizes="(min-width: 1024px) min(100vw, 2172px), (min-width: 640px) 900px, 720px" />
           </m.div>
 
           <m.dl

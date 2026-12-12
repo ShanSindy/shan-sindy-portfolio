@@ -72,6 +72,8 @@
 
 @layer base {
   html {
+    /* Fluid root size: 16px up to about 1400px wide, growing gently to 22px on 4K. */
+    font-size: clamp(1rem, 0.6875rem + 0.35vw, 1.375rem);
     scroll-behavior: smooth;
     /* Keep anchored sections clear of the sticky header. */
     scroll-padding-top: 5.5rem;
@@ -132,6 +134,17 @@
 /* ---------------------------------------------------------------------------
    Reusable surface treatments
 --------------------------------------------------------------------------- */
+
+/* Shared page width: the content area grows with the window (about 70% of it,
+   between 76rem and 116rem) so wide displays are used, while the side gutter
+   scales from 1.25rem on phones to 4rem on large screens. */
+@utility page-container {
+  --gutter: clamp(1.25rem, 3.5vw, 4rem);
+  width: 100%;
+  margin-inline: auto;
+  max-width: calc(clamp(76rem, 70vw, 116rem) + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
 
 /* Frosted card: translucent fill, hairline border, soft inner highlight. */
 @utility glass {
