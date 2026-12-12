@@ -54,3 +54,64 @@ export function clamp(value: number, min: number, max: number): number {
 export function easeInOut(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
+
+export interface Point {
+  id: string
+  x: number
+  y: number
+}
+
+/**
+ * Nudges points apart so that each can be pointed at individually, when real
+ * places sit closer together than a fingertip (New York City and Newark, or
+ * Osaka, Kyoto and Nara). `pinnedId`'s point never moves; the others move away
+ * from it and from each other until they are at least `minDistance` apart,
+ * by no more than `maxShift` from where they truly are. Returns new positions
+ * for every id; the input is not changed.
+ */
+export function spread(points: readonly Point[], minDistance: number, maxShift: number, pinnedId?: string): Map<string, { x: number; y: number }> {
+  const moved = points.map((p) => ({ ...p }))
+  for (let pass = 0; pass < 60; pass++) {
+    let settled = true
+    for (let i = 0; i < moved.length; i++) {
+      for (let j = i + 1; j < moved.length; j++) {
+        const a = moved[i]
+        const b = moved[j]
+        let dx = b.x - a.x
+        let dy = b.y - a.y
+        let distance = Math.hypot(dx, dy)
+        if (distance >= minDistance) continue
+        settled = false
+        if (distance < 0.01) {
+          // Same spot: fan out in a direction that differs for each pair.
+          const angle = (i * 2.399963 + j) % TAU
+          dx = Math.cos(angle)
+          dy = Math.sin(angle)
+          distance = 1
+        }
+        const push = (minDistance - Math.hypot(dx, dy)) / (a.id === pinnedId || b.id === pinnedId ? 1 : 2) + 0.01
+        const ux = dx / distance
+        const uy = dy / distance
+        if (a.id !== pinnedId) {
+          a.x -= ux * push
+          a.y -= uy * push
+        }
+        if (b.id !== pinnedId) {
+          b.x += ux * push
+          b.y += uy * push
+        }
+      }
+    }
+    if (settled) break
+  }
+  const result = new Map<string, { x: number; y: number }>()
+  moved.forEach((p, index) => {
+    const origin = points[index]
+    const shiftX = p.x - origin.x
+    const shiftY = p.y - origin.y
+    const shift = Math.hypot(shiftX, shiftY)
+    const k = shift > maxShift ? maxShift / shift : 1
+    result.set(p.id, { x: origin.x + shiftX * k, y: origin.y + shiftY * k })
+  })
+  return result
+}

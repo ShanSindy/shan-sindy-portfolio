@@ -70,6 +70,14 @@ test.describe('About and skills', () => {
       expect(text).not.toContain(banned)
     }
   })
+
+  test('uses Family Roots, never Heritage, and no longer mentions Ohio', async ({ page }) => {
+    await openHome(page)
+    const text = (await page.locator('body').innerText()).toLowerCase()
+    expect(text).toContain('family roots')
+    expect(text).not.toContain('heritage')
+    expect(text).not.toContain('ohio')
+  })
 })
 
 test.describe('width', () => {
@@ -117,8 +125,9 @@ test.describe('travel globe', () => {
     expect(Math.abs(after!.height - before!.height)).toBeLessThan(2)
   })
 
-  test('turns to each destination, which ends up centred, labelled and marked selected', async ({ page }) => {
-    await openGlobe(page)
+  for (const theme of ['dark', 'light'] as const) {
+  test(`turns to each place in the ${theme} theme, which ends up centred, labelled and marked selected`, async ({ page }) => {
+    await openGlobe(page, { theme })
     for (const place of places) {
       const button = page.getByRole('button', { name: new RegExp(`^${place.name}`) })
       await button.click()
@@ -127,39 +136,88 @@ test.describe('travel globe', () => {
       const position = await markerPosition(page, place.id)
       expect(position.y, place.name).toBeCloseTo(0.5, 1)
       await expect(marker(page, place.id)).toContainText(
-        { home: `${place.name} · home`, heritage: `${place.name} · heritage`, travel: place.name }[categoryOf(place)],
+        { home: `${place.name} · home`, 'family-roots': `${place.name} · family roots`, explored: place.name }[categoryOf(place)],
       )
       await expect(marker(page, place.id)).toHaveCSS('opacity', '1')
     }
   })
+  }
 
-  test('home, heritage and travel markers differ in shape and colour, and Zaxo shows its note', async ({ page }) => {
+  test('home, family roots and explored markers differ in shape and colour, and Zaxo shows its note', async ({ page }) => {
     await openGlobe(page, { theme: 'light' })
-    const kinds: Record<string, string> = { nashville: 'home', zaxo: 'heritage', toronto: 'travel' }
+    const kinds: Record<string, string> = { nashville: 'home', zaxo: 'family-roots', toronto: 'explored' }
     const borders: string[] = []
     for (const [id, kind] of Object.entries(kinds)) {
       await page.getByRole('button', { name: new RegExp(`^${id === 'zaxo' ? 'Zaxo' : id === 'toronto' ? 'Toronto' : 'Nashville'}`) }).click()
       await expect(marker(page, id)).toHaveAttribute('data-category', kind)
       await expect(marker(page, id)).toHaveCSS('opacity', '1')
-      // Shape: a house or a star inside the ring for home and heritage; a plain ring for travel.
-      await expect(marker(page, id).locator('svg')).toHaveCount(kind === 'travel' ? 0 : 1)
+      // Shape: a house or a star inside the ring for home and family roots; a plain ring for places explored.
+      await expect(marker(page, id).locator('svg')).toHaveCount(kind === 'explored' ? 0 : 1)
       borders.push(await marker(page, id).locator('span').first().evaluate((el) => getComputedStyle(el).borderTopColor))
     }
     expect(new Set(borders).size).toBe(3)
     await page.getByRole('button', { name: /^Zaxo, Kurdistan/ }).click()
-    const note = page.getByText('My heritage and family roots.')
+    const note = page.getByText('Where my family comes from.')
     await expect(note).toBeVisible()
     await expect(note).toContainText('Zaxo, Kurdistan')
-    await expect(page.getByRole('list', { name: 'Marker key' })).toContainText('Heritage and family roots')
+    await expect(page.getByRole('list', { name: 'Marker key' })).toContainText('Family Roots')
   })
+
+  test('offers exactly the twelve configured places, in order', async ({ page }) => {
+    await openGlobe(page)
+    const expected = [
+      'Nashville',
+      'Zaxo, Kurdistan',
+      'New York City',
+      'Newark',
+      'Atlanta',
+      'Toronto',
+      'Niagara Falls',
+      'Osaka',
+      'Kyoto',
+      'Nara',
+      'Tokyo',
+      'Dominican Republic',
+    ]
+    const names = await page.locator('#beyond ul button[aria-pressed]').evaluateAll((els) => els.map((el) => el.querySelector('span:last-child > span')?.textContent))
+    expect(names).toEqual(expected)
+    await expect(page.locator('#beyond [data-place]')).toHaveCount(12)
+    await expect(page.locator('#beyond [data-place="ohio"], #beyond [data-place="japan"]')).toHaveCount(0)
+  })
+
+  for (const cluster of [
+    { name: 'New York City and Newark', ids: ['new-york-city', 'newark'] },
+    { name: 'Osaka, Kyoto and Nara', ids: ['osaka', 'kyoto', 'nara'] },
+    { name: 'Toronto and Niagara Falls', ids: ['toronto', 'niagara-falls'] },
+  ]) {
+    test(`${cluster.name} can each be chosen on the globe itself`, async ({ page }) => {
+      await openGlobe(page)
+      await page.getByRole('button', { name: new RegExp(`^${places.find((p) => p.id === cluster.ids[0])!.name}`) }).click()
+      for (const id of cluster.ids) {
+        // Every neighbour has its own pointing target, well apart from the others.
+        for (const other of cluster.ids.filter((x) => x !== id)) {
+          const a = await markerPosition(page, id)
+          const b = await markerPosition(page, other)
+          const box = (await canvas(page).boundingBox())!
+          expect(Math.hypot((a.x - b.x) * box.width, (a.y - b.y) * box.height), `${id} vs ${other}`).toBeGreaterThanOrEqual(18)
+        }
+        await marker(page, id).click()
+        const place = places.find((p) => p.id === id)!
+        await expect(page.getByRole('button', { name: new RegExp(`^${place.name}`) })).toHaveAttribute('aria-pressed', 'true')
+        await expect(marker(page, id)).toContainText(place.name)
+      }
+    })
+  }
 
   test('clicking a marker on the globe selects that destination', async ({ page }) => {
     await openGlobe(page)
     await expect(marker(page, 'nashville')).toHaveCSS('opacity', '1')
     await marker(page, 'nashville').click()
     await expect(page.getByRole('button', { name: /^Nashville/ })).toHaveAttribute('aria-pressed', 'true')
-    await page.getByRole('button', { name: /^Japan/ }).click()
-    await expect(marker(page, 'japan')).toHaveCSS('opacity', '1')
+    await page.getByRole('button', { name: /^Tokyo/ }).click()
+    await expect(marker(page, 'tokyo')).toHaveCSS('opacity', '1')
+    await page.getByRole('button', { name: /^Dominican Republic/ }).click()
+    await expect(marker(page, 'dominican-republic')).toHaveCSS('opacity', '1')
     await expect(page.getByText(/approximate centre of the country/)).toBeVisible()
   })
 
@@ -211,7 +269,7 @@ test.describe('travel globe', () => {
     await page.getByRole('button', { name: 'Resume rotation' }).click()
     await expect(page.getByRole('button', { name: 'Pause rotation' })).toBeVisible()
     // Choosing a place takes over from the spin.
-    await page.getByRole('button', { name: /^Ohio/ }).click()
+    await page.getByRole('button', { name: /^Atlanta/ }).click()
     await expect(page.getByRole('button', { name: 'Resume rotation' })).toBeVisible()
   })
 
@@ -250,7 +308,7 @@ test.describe('travel globe', () => {
     await expect(page.getByTestId('globe-fallback')).toContainText('needs WebGL')
     await expect(canvas(page)).toHaveCount(0)
     await page.getByRole('button', { name: /^Zaxo, Kurdistan/ }).click()
-    await expect(page.getByText('My heritage and family roots.')).toBeVisible()
+    await expect(page.getByText('Where my family comes from.')).toBeVisible()
     expect(errors).toEqual([])
   })
 

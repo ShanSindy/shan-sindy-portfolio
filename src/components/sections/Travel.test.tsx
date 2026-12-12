@@ -20,41 +20,47 @@ describe('Beyond the keyboard', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Beyond the keyboard.' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Nashville is home, Kurdistan is my heritage, and exploring the world is something I enjoy.',
+        'Nashville is home, I’m proud of my Kurdish roots, and I enjoy exploring the world.',
       ),
     ).toBeInTheDocument()
   })
 
-  it('lists home, then heritage, then travel destinations split into the United States and international', () => {
+  it('lists home, then family roots, then places explored split into the United States and international', () => {
     render(<Travel />)
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Home', 'Heritage', 'Travel destinations'])
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Home', 'Family Roots', 'Places I’ve Explored'])
     expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['United States', 'International'])
     const names = screen.getAllByRole('button', { pressed: undefined }).map((b) => b.textContent)
-    expect(names.join('|')).toMatch(/Nashville.*Zaxo, Kurdistan.*New York City.*Ohio.*Atlanta.*Toronto.*Niagara Falls.*Japan.*Dominican Republic/)
+    expect(names.join('|')).toMatch(/Nashville.*Zaxo, Kurdistan.*New York City.*Newark.*Atlanta.*Toronto.*Niagara Falls.*Osaka.*Kyoto.*Nara.*Tokyo.*Dominican Republic/)
   })
 
-  it('lists Zaxo, Kurdistan under heritage, not among travel destinations', () => {
+  it('lists Zaxo, Kurdistan under Family Roots, not among the places explored', () => {
     render(<Travel />)
-    const travel = screen.getByRole('heading', { name: 'Travel destinations' }).parentElement!
-    const heritage = screen.getByRole('heading', { name: 'Heritage' }).parentElement!
-    expect(within(heritage).getByRole('button', { name: /Zaxo, Kurdistan/ })).toBeInTheDocument()
-    expect(within(travel).queryByText('Zaxo, Kurdistan')).not.toBeInTheDocument()
+    const explored = screen.getByRole('heading', { name: 'Places I’ve Explored' }).parentElement!
+    const roots = screen.getByRole('heading', { name: 'Family Roots' }).parentElement!
+    expect(within(roots).getByRole('button', { name: /Zaxo, Kurdistan/ })).toBeInTheDocument()
+    expect(within(explored).queryByText('Zaxo, Kurdistan')).not.toBeInTheDocument()
+  })
+
+  it('has Newark and the four Japanese cities as separate choices, and neither Ohio nor Japan', () => {
+    render(<Travel />)
+    for (const name of ['Newark', 'Osaka', 'Kyoto', 'Nara', 'Tokyo']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${name}`) })).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('button', { name: /^Ohio/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Japan/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Beyond the keyboard.' })).not.toHaveTextContent(/heritage|ohio/i)
   })
 
   it('explains the three kinds of marker in a key that does not rely on colour', () => {
     render(<Travel />)
     const key = screen.getByRole('list', { name: 'Marker key' })
-    expect(within(key).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Home',
-      'Heritage and family roots',
-      'Places I have visited',
-    ])
+    expect(within(key).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Home', 'Family Roots', 'Places I’ve Explored'])
   })
 
   it('keeps Nashville as home and out of the travel destinations', () => {
     render(<Travel />)
-    const travel = screen.getByRole('heading', { name: 'Travel destinations' }).parentElement!
-    expect(within(travel).queryByText('Nashville')).not.toBeInTheDocument()
+    const explored = screen.getByRole('heading', { name: 'Places I’ve Explored' }).parentElement!
+    expect(within(explored).queryByText('Nashville')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Nashville/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Nashville is home.')).toBeInTheDocument()
   })
@@ -62,19 +68,18 @@ describe('Beyond the keyboard', () => {
   it('selects a destination from the list with the keyboard and describes it', async () => {
     const user = userEvent.setup()
     render(<Travel />)
-    const japan = screen.getByRole('button', { name: /Japan/ })
-    japan.focus()
+    const dr = screen.getByRole('button', { name: /Dominican Republic/ })
+    dr.focus()
     await user.keyboard('{Enter}')
-    expect(japan).toHaveAttribute('aria-pressed', 'true')
+    expect(dr).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: /Nashville/ })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText(/the marker shows the approximate centre of the country, not a specific city/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Zaxo, Kurdistan/ }))
-    const caption = screen.getByText('My heritage and family roots.')
-    expect(caption).toHaveTextContent('Zaxo, Kurdistan')
-    expect(caption).toHaveTextContent(/^Zaxo, KurdistanMy heritage and family roots\.$/)
-    await user.click(screen.getByRole('button', { name: /Ohio/ }))
-    expect(screen.getByText(/approximate centre of the state, not a specific city/)).toBeInTheDocument()
+    const caption = screen.getByText('Where my family comes from.')
+    expect(caption).toHaveTextContent(/^Zaxo, KurdistanWhere my family comes from\.$/)
+    await user.click(screen.getByRole('button', { name: /Kyoto/ }))
+    expect(screen.getByText('Kyoto · Japan.')).toBeInTheDocument()
   })
 
   it('without WebGL explains that the globe is unavailable and keeps the list usable', async () => {
