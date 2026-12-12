@@ -34,7 +34,7 @@ function withBreakHints(text: string) {
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="page-container">
         <Reveal>
           <div className="panel rounded-2xl p-6 sm:p-10">
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">

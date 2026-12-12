@@ -26,6 +26,9 @@
   /* Per-project accents, used only on that project's labels and rules. */
   --medibridge: #1d4ed8;
   --dataflowfoundry: #086b66;
+  /* Travel globe: blue for home, gold for heritage (teal accent for places visited). */
+  --place-home: #1d4ed8;
+  --place-heritage: #8f5f00;
   color-scheme: light;
 }
 
@@ -45,6 +48,8 @@
   --grid: rgb(94 234 212 / 0.05);
   --medibridge: #8ab4ff;
   --dataflowfoundry: #2de2d0;
+  --place-home: #7fb0ff;
+  --place-heritage: #fbbf24;
   color-scheme: dark;
 }
 
@@ -65,6 +70,8 @@
   --color-code: var(--code);
   --color-medibridge: var(--medibridge);
   --color-dataflowfoundry: var(--dataflowfoundry);
+  --color-place-home: var(--place-home);
+  --color-place-heritage: var(--place-heritage);
 
   --animate-ring-spin: ring-spin 9s linear infinite;
   --animate-glow-pulse: glow-pulse 4.5s ease-in-out infinite;
@@ -72,6 +79,8 @@
 
 @layer base {
   html {
+    /* Fluid root size: 16px up to about 1400px wide, growing gently to 22px on 4K. */
+    font-size: clamp(1rem, 0.6875rem + 0.35vw, 1.375rem);
     scroll-behavior: smooth;
     /* Keep anchored sections clear of the sticky header. */
     scroll-padding-top: 5.5rem;
@@ -132,6 +141,17 @@
 /* ---------------------------------------------------------------------------
    Reusable surface treatments
 --------------------------------------------------------------------------- */
+
+/* Shared page width: the content area grows with the window (about 70% of it,
+   between 76rem and 116rem) so wide displays are used, while the side gutter
+   scales from 1.25rem on phones to 4rem on large screens. */
+@utility page-container {
+  --gutter: clamp(1.25rem, 3.5vw, 4rem);
+  width: 100%;
+  margin-inline: auto;
+  max-width: calc(clamp(76rem, 70vw, 116rem) + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
 
 /* Frosted card: translucent fill, hairline border, soft inner highlight. */
 @utility glass {

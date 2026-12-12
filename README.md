@@ -110,6 +110,10 @@ repository, so update `projects.ts` when a project changes.
 Screenshots in `src/assets/images/projects/` are WebP at 1440 and 800 px wide,
 captured from the running local demos with synthetic data.
 
+### Travel globe
+
+The globe in "Beyond the keyboard." reads its places from `src/data/travel.ts`. To add a destination, add one entry (name, detail line, latitude, longitude, group, and `city` or `region` scope); the list, markers, labels and turning all follow. Use a city centre for a city and an approximate geographic centre for a state or country, and publish nothing beyond the place name. The globe is drawn by [COBE](https://github.com/shuding/cobe) (MIT licence, no dependencies, about 10 kB gzipped), which bundles its own dotted world map, so nothing is fetched at runtime. It loads only when the section nears the viewport, draws only while visible, and falls back to the plain destination list without WebGL.
+
 ## Adding the resume
 
 The resume is served from `public/Shan_Sindy_Resume.pdf` at

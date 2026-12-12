@@ -71,7 +71,7 @@ export function Header({ theme, onToggleTheme, base = '' }: HeaderProps) {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-canvas/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="page-container flex h-16 items-center justify-between gap-4">
         <a
           href={`${base}#top`}
           className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-ink"
@@ -160,7 +160,7 @@ export function Header({ theme, onToggleTheme, base = '' }: HeaderProps) {
         // inside itself on short screens, so every link stays reachable.
         className="max-h-[calc(100dvh-4rem-1px)] overflow-y-auto overscroll-contain border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
       >
-        <ul className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
+        <ul className="page-container py-3">
           {navItems.map((item) => (
             <li key={item.id}>
               <a

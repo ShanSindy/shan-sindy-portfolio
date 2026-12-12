@@ -31,7 +31,7 @@ export const skillGroups: SkillGroup[] = [
     context: 'MediBridge, and daily pharmacy work.',
   },
   {
-    category: 'Development tools',
+    category: 'Supporting development tools',
     skills: ['Git', 'GitHub', 'GitHub Actions', 'Docker', 'Automated testing'],
     context: 'How both projects are built, tested and run.',
   },

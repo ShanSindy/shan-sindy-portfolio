@@ -21,6 +21,20 @@ export const profile = {
       'Building reliable software and data solutions, with a particular interest in healthcare technology.',
   },
 
+  /**
+   * The About section, directly under the hero. Statements are limited to what
+   * the experience, education and projects on this site already support.
+   */
+  about: {
+    label: 'About',
+    heading: 'A little about me',
+    paragraphs: [
+      'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.',
+      'My interests span software development, data engineering and healthcare technology. With a background in both computer science and healthcare, I’m particularly interested in how technology can improve the way people work and how organizations use information.',
+      'I’m continuing to develop my technical skills through hands-on projects, exploring new technologies and building practical solutions to real-world problems.',
+    ],
+  },
+
   /** Short facts shown under the hero. */
   facts: [
     { label: 'Now', value: 'Pharmacy Technician, Vanderbilt University Medical Center' },
