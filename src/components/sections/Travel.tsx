@@ -67,6 +67,7 @@ export function Travel() {
                     selectedId={selectedId}
                     onSelect={select}
                     autoRotate={autoRotate}
+                    onReset={() => setSelectedId(places[0].id)}
                     reducedMotion={reduceMotion}
                   />
                 </Suspense>
@@ -80,7 +81,7 @@ export function Travel() {
             </GlobeSlot>
             {webgl && (
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
-                <span>Drag the globe to turn it, or choose a place.</span>
+                <span>Drag the globe to turn it, pinch or use + and − to zoom, or choose a place.</span>
                 {!reduceMotion && (
                   <button
                     type="button"

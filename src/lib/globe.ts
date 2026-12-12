@@ -115,3 +115,36 @@ export function spread(points: readonly Point[], minDistance: number, maxShift: 
   })
   return result
 }
+
+/* ---------------------------------------------------------------------------
+   Zoom
+   COBE draws land as dots at fixed positions on the sphere (a Fibonacci
+   lattice) sampled from a 1024 x 512 land mask. Zooming the camera (its
+   `scale`) magnifies those dots, so the lattice has to be made denser in
+   proportion to the area it covers, or the map turns into big, coarse dots.
+   Above roughly 150,000 samples the shader's float precision runs out and the
+   land mask is sampled in the wrong places (measured: 256,000 samples at 3x
+   drop Japan from the map), so the sample count is capped, which in turn
+   bounds a useful zoom to 4x (about 9 px between dots, as against 6 px at 1x).
+--------------------------------------------------------------------------- */
+
+export const MIN_ZOOM = 1
+export const MAX_ZOOM = 4
+/** The zoom levels the buttons step through. */
+export const ZOOM_LEVELS = [1, 1.6, 2.5, 4] as const
+/** Most land dots COBE can place correctly (see above). */
+export const MAX_MAP_SAMPLES = 144_000
+
+/** The next level up or down from `current` (which a pinch can leave between levels). */
+export function stepZoom(current: number, direction: 'in' | 'out'): number {
+  const levels = ZOOM_LEVELS
+  if (direction === 'in') return levels.find((level) => level > current + 0.01) ?? MAX_ZOOM
+  return [...levels].reverse().find((level) => level < current - 0.01) ?? MIN_ZOOM
+}
+
+export const clampZoom = (zoom: number) => clamp(zoom, MIN_ZOOM, MAX_ZOOM)
+
+/** Land-dot count that keeps dot spacing steady on screen as the camera zooms. */
+export function mapSamplesFor(scale: number, baseSamples: number): number {
+  return Math.min(MAX_MAP_SAMPLES, Math.round(baseSamples * scale * scale))
+}

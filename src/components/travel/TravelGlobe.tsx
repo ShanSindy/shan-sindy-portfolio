@@ -1,8 +1,22 @@
 import createGlobe, { type Globe } from 'cobe'
+import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { categoryOf, type Place } from '../../data/travel'
 import { PlaceGlyph } from './PlaceGlyph'
-import { anglesFor, clamp, easeInOut, nearestAngle, project, RADIUS, spread } from '../../lib/globe'
+import {
+  anglesFor,
+  clamp,
+  clampZoom,
+  easeInOut,
+  mapSamplesFor,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  nearestAngle,
+  project,
+  RADIUS,
+  spread,
+  stepZoom,
+} from '../../lib/globe'
 import { useDocumentTheme } from './useDocumentTheme'
 
 type Rgb = [number, number, number]
@@ -56,6 +70,8 @@ export interface TravelGlobeProps {
   onSelect: (id: string) => void
   /** Slowly spin while idle. Never true with reduced motion. */
   autoRotate: boolean
+  /** The view was reset to home; the parent selects home again. */
+  onReset: () => void
   reducedMotion: boolean
 }
 
@@ -65,7 +81,7 @@ export interface TravelGlobeProps {
  * animation loop, and only while the globe is on screen and something is
  * moving (a turn towards a destination, a drag, or the idle spin).
  */
-export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, reducedMotion }: TravelGlobeProps) {
+export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, onReset, reducedMotion }: TravelGlobeProps) {
   const theme = useDocumentTheme()
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -74,7 +90,9 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
   const [size, setSize] = useState(0)
 
   // Everything the animation loop reads lives in refs, so frames never re-render React.
-  const view = useRef(anglesFor(places[0].lat, places[0].lng))
+  const view = useRef({ ...anglesFor(places[0].lat, places[0].lng), scale: MIN_ZOOM })
+  const zoomTarget = useRef(MIN_ZOOM)
+  const [zoom, setZoom] = useState(MIN_ZOOM)
   const live = useRef({ places, selectedId, autoRotate, reducedMotion, theme, size })
   const controls = useRef<{ kick: () => void; turnTo: (id: string) => void }>({ kick: () => {}, turnTo: () => {} })
   const interacting = useRef({ dragging: false, hovering: false, focused: false })
@@ -98,6 +116,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     const canvas = canvasRef.current
     if (!canvas || size < 80) return
     const look = looks[theme]
+    const baseSamples = size < 360 ? 9000 : 16000
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let globe: Globe | null = createGlobe(canvas, {
       devicePixelRatio: dpr,
@@ -105,9 +124,10 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
       height: size,
       phi: view.current.phi,
       theta: view.current.theta,
+      scale: view.current.scale,
       dark: look.dark,
       diffuse: look.diffuse,
-      mapSamples: size < 360 ? 9000 : 16000,
+      mapSamples: mapSamplesFor(view.current.scale, baseSamples),
       mapBrightness: look.mapBrightness,
       mapBaseBrightness: look.mapBaseBrightness,
       baseColor: look.baseColor,
@@ -124,12 +144,15 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     let turn: { from: Pose; to: Pose; start: number } | null = null
 
     const draw = () => {
-      const { phi, theta } = view.current
+      const { phi, theta, scale } = view.current
       const state = live.current
-      const projected = state.places.map((place) => ({ place, p: project(place.lat, place.lng, phi, theta) }))
+      const projected = state.places.map((place) => ({ place, p: project(place.lat, place.lng, phi, theta, scale) }))
       globe?.update({
         phi,
         theta,
+        scale,
+        // The land dots multiply with the area on screen, so they stay as fine as at 1x.
+        mapSamples: mapSamplesFor(scale, baseSamples),
         // COBE also draws markers on the far side, faintly; leave those out.
         markers: projected
           .filter(({ p }) => p.visible)
@@ -138,7 +161,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
             const category = categoryOf(place)
             return {
               location: [place.lat, place.lng] as [number, number],
-              size: ((category === 'explored' ? 0.045 : 0.06) + (selected ? 0.02 : 0)) ,
+              size: ((category === 'explored' ? 0.045 : 0.06) + (selected ? 0.02 : 0)) / Math.sqrt(scale),
               color: category === 'home' ? look.home : category === 'family-roots' ? look.familyRoots : look.marker,
             }
           }),
@@ -163,8 +186,9 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
         const y = at ? at.y : p.y * px
         el.style.left = `${(x / px) * 100}%`
         el.style.top = `${(y / px) * 100}%`
-        el.style.opacity = p.visible ? String(clamp(p.depth * 4, 0, 1)) : '0'
-        el.style.pointerEvents = p.visible ? 'auto' : 'none'
+        const shown = p.visible && x > -0.02 * px && x < 1.02 * px && y > -0.02 * px && y < 1.02 * px
+        el.style.opacity = shown ? String(clamp(p.depth * 4, 0, 1)) : '0'
+        el.style.pointerEvents = shown ? 'auto' : 'none'
         // The selected marker stays on top of any neighbour's pointing area.
         el.style.zIndex = String(Math.round(p.depth * 10) + 10 + (place.id === state.selectedId ? 100 : 0))
         const line = leaderEls.current.get(place.id)
@@ -174,7 +198,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
           line.setAttribute('y1', String(p.y * px))
           line.setAttribute('x2', String(x))
           line.setAttribute('y2', String(y))
-          line.style.opacity = p.visible && moved > 3 ? '0.7' : '0'
+          line.style.opacity = shown && moved > 3 ? '0.7' : '0'
         }
       }
     }
@@ -182,7 +206,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     const idle = () => {
       const state = live.current
       const i = interacting.current
-      return state.autoRotate && !state.reducedMotion && !i.dragging && !i.hovering && !i.focused
+      return state.autoRotate && !state.reducedMotion && !i.dragging && !i.hovering && !i.focused && view.current.scale < 1.05
     }
 
     const frame = (now: number) => {
@@ -198,8 +222,13 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
       } else if (idle()) {
         view.current.phi += SPIN * dt
       }
+      // Ease the camera towards the zoom target (instantly with reduced motion).
+      const gap = zoomTarget.current - view.current.scale
+      if (Math.abs(gap) > 0.002 && !live.current.reducedMotion) view.current.scale += gap * (1 - Math.exp(-dt * 9))
+      else view.current.scale = zoomTarget.current
       draw()
-      if (onScreen && !document.hidden && (turn || idle())) raf = requestAnimationFrame(frame)
+      const zooming = Math.abs(zoomTarget.current - view.current.scale) > 0.002
+      if (onScreen && !document.hidden && (turn || zooming || idle())) raf = requestAnimationFrame(frame)
       else last = 0
     }
 
@@ -264,14 +293,55 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     controls.current.turnTo(selectedId)
   }, [selectedId, places])
 
+  // Zoom: the buttons, reset and pinch all set a target; the loop eases the camera to it.
+  useEffect(() => {
+    zoomTarget.current = zoom
+    if (live.current.reducedMotion) view.current.scale = zoom
+    controls.current.kick()
+  }, [zoom])
+
+  const resetView = () => {
+    setZoom(MIN_ZOOM)
+    if (selectedId === places[0].id) controls.current.turnTo(places[0].id)
+    onReset()
+  }
+
+  // Pinch: two touches change the zoom directly (no easing, so it follows the fingers).
+  const touches = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef({ distance: 0, zoom: MIN_ZOOM })
+  const pinchDistance = () => {
+    const [a, b] = [...touches.current.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
+  }
+
   // Dragging: sideways turns the globe (all pointers); up and down tilts it (mouse only,
   // because on touch screens vertical movement is left to scroll the page).
   const drag = useRef({ x: 0, y: 0, moved: 0, id: -1 })
   const onPointerDown = (event: React.PointerEvent) => {
+    if (event.pointerType === 'touch') {
+      touches.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (touches.current.size === 2) {
+        pinch.current = { distance: pinchDistance(), zoom: view.current.scale }
+        interacting.current.dragging = false
+        drag.current.moved = 99 // two fingers are never a tap on a marker
+        return
+      }
+    }
     drag.current = { x: event.clientX, y: event.clientY, moved: 0, id: event.pointerId }
     interacting.current.dragging = true
   }
   const onPointerMove = (event: React.PointerEvent) => {
+    if (touches.current.has(event.pointerId)) {
+      touches.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (touches.current.size === 2 && pinch.current.distance > 0) {
+        const next = clampZoom((pinch.current.zoom * pinchDistance()) / pinch.current.distance)
+        view.current.scale = next
+        zoomTarget.current = next
+        setZoom(next)
+        controls.current.kick()
+        return
+      }
+    }
     if (!interacting.current.dragging || event.pointerId !== drag.current.id) return
     const dx = event.clientX - drag.current.x
     const dy = event.clientY - drag.current.y
@@ -279,16 +349,22 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     drag.current.y = event.clientY
     drag.current.moved += Math.abs(dx) + Math.abs(dy)
     if (drag.current.moved > 4 && !event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.setPointerCapture(event.pointerId)
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        /* a pointer that has already ended cannot be captured */
+      }
     }
-    const radius = RADIUS * live.current.size
+    const radius = RADIUS * live.current.size * view.current.scale
     view.current.phi += dx / radius
     if (event.pointerType === 'mouse') {
       view.current.theta = clamp(view.current.theta + dy / radius, -MAX_TILT, MAX_TILT)
     }
     controls.current.kick()
   }
-  const endDrag = () => {
+  const endDrag = (event: React.PointerEvent) => {
+    touches.current.delete(event.pointerId)
+    if (touches.current.size < 2) pinch.current.distance = 0
     interacting.current.dragging = false
     controls.current.kick()
   }
@@ -296,7 +372,10 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
   return (
     <div
       ref={wrapRef}
-      className="relative mx-auto aspect-square w-full max-w-[42rem] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+      data-zoom={zoom.toFixed(2)}
+      className={`relative mx-auto aspect-square w-full max-w-[42rem] cursor-grab touch-pan-y select-none active:cursor-grabbing ${
+        zoom > 1.15 ? 'overflow-hidden rounded-[2rem] border border-line' : ''
+      }`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
@@ -376,6 +455,44 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
           )
         })}
       </div>
+
+      <div
+        role="group"
+        aria-label="Globe zoom controls"
+        onPointerDown={(event) => event.stopPropagation()}
+        className="absolute right-2 bottom-2 z-[200] flex flex-col gap-px overflow-hidden rounded-xl border border-line bg-line shadow-sm backdrop-blur sm:right-3 sm:bottom-3"
+      >
+        <ZoomButton label="Zoom in" icon={Plus} disabled={zoom >= MAX_ZOOM - 0.01} onClick={() => setZoom((z) => stepZoom(z, 'in'))} />
+        <ZoomButton label="Zoom out" icon={Minus} disabled={zoom <= MIN_ZOOM + 0.01} onClick={() => setZoom((z) => stepZoom(z, 'out'))} />
+        <ZoomButton label="Reset view" icon={RotateCcw} onClick={() => resetView()} />
+      </div>
+      <p className="sr-only" role="status">{`Zoom ${Math.round(zoom * 100)}%`}</p>
     </div>
+  )
+}
+
+/** One compact control in the zoom group: an icon button with a text label for assistive technology. */
+function ZoomButton({
+  label,
+  icon: Icon,
+  disabled = false,
+  onClick,
+}: {
+  label: string
+  icon: typeof Plus
+  disabled?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex h-10 w-10 items-center justify-center bg-raised/90 text-ink transition hover:bg-accent/15 hover:text-accent focus-visible:relative focus-visible:z-10 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-45 disabled:hover:bg-raised/90 disabled:hover:text-muted"
+    >
+      <Icon aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" strokeWidth={2.2} />
+    </button>
   )
 }
