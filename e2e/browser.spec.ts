@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { contributionDays, contributionsBody, expect, openHome, test } from './fixtures'
+import { contributionDays, contributionsBody, eventsBody, expect, openHome, test } from './fixtures'
 import { navItems } from '../src/data/navigation'
 
 /**
@@ -214,7 +214,7 @@ test.describe('mobile menu', () => {
 test.describe('contribution calendar on a narrow screen', () => {
   test.use({ fakeTimers: true })
 
-  const refreshMs = 30 * 60_000
+  const checkMs = 61_000 // one freshness check
   const calendar = (page: Page) => page.getByRole('region', { name: /Contribution calendar/ })
   const scrollState = (page: Page) =>
     calendar(page).evaluate((el) => ({
@@ -249,6 +249,7 @@ test.describe('contribution calendar on a narrow screen', () => {
     githubMock,
   }) => {
     githubMock.respond('contributions', { body: contributionsBody() }, { body: nextDay() })
+    githubMock.respond('events', { body: [] }, { body: eventsBody(new Date('2026-11-20T15:00:30Z')) })
     await openCalendar(page)
 
     const start = await scrollState(page)
@@ -258,7 +259,7 @@ test.describe('contribution calendar on a narrow screen', () => {
     await scrollCalendarTo(page, 0)
     expect((await scrollState(page)).left).toBe(0)
 
-    await page.clock.fastForward(refreshMs)
+    await page.clock.fastForward(checkMs)
     await expect.poll(() => githubMock.requests('contributions')).toBe(2)
     await expect(lastDayTitle(page)).toHaveText(/Saturday, November 21, 2026/)
 
@@ -272,10 +273,11 @@ test.describe('contribution calendar on a narrow screen', () => {
     githubMock,
   }) => {
     githubMock.respond('contributions', { body: contributionsBody() }, { body: nextDay() })
+    githubMock.respond('events', { body: [] }, { body: eventsBody(new Date('2026-11-20T15:00:30Z')) })
     await openCalendar(page)
     expect(await scrollState(page)).toMatchObject({ scrollable: true, atEnd: true })
 
-    await page.clock.fastForward(refreshMs)
+    await page.clock.fastForward(checkMs)
     await expect.poll(() => githubMock.requests('contributions')).toBe(2)
     await expect(lastDayTitle(page)).toHaveText(/Saturday, November 21, 2026/)
     expect(await scrollState(page)).toMatchObject({ atEnd: true })

@@ -3,7 +3,7 @@ import { useInView } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { github } from '../../data/github'
 import { useRemoteData, type RemoteData } from '../../hooks/useRemoteData'
-import { loadContributions, loadFeaturedRepos, type ContributionData, type Repo } from '../../lib/github'
+import { contributionsProbe, loadContributions, loadFeaturedRepos, type ContributionData, type Repo } from '../../lib/github'
 import { computeStreaks, type StreakSummary } from '../../lib/streaks'
 import { computeYearTotal } from '../../lib/yearTotal'
 import { ContributionCalendar } from '../github/ContributionCalendar'
@@ -266,7 +266,7 @@ export function GitHubActivity() {
   // The data lives here, outside the error boundaries, so recovering from a
   // rendering error never reloads it, and retrying the repositories never
   // reloads the contributions.
-  const contributions = useRemoteData(loadContributions, enabled, github.refreshMinutes * 60_000)
+  const contributions = useRemoteData(loadContributions, enabled, undefined, contributionsProbe)
   const repos = useRemoteData(loadFeaturedRepos, enabled && github.showRepos)
 
   return (

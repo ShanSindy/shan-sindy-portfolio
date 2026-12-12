@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { github } from '../src/data/github'
-import { contributionDays, contributionsBody, expect, openHome, test } from './fixtures'
+import { contributionDays, contributionsBody, eventsBody, expect, FIXED_NOW, openHome, test } from './fixtures'
 
 /**
  * Data correctness in the browser: a refresh that changes the calendar's
@@ -10,7 +10,7 @@ import { contributionDays, contributionsBody, expect, openHome, test } from './f
 test.describe('contribution calendar refresh on a narrow screen', () => {
   test.use({ fakeTimers: true, viewport: { width: 390, height: 844 } })
 
-  const refreshMs = github.refreshMinutes * 60_000
+  const checkMs = github.freshnessCheckSeconds * 1000
   const calendar = (page: Page) => page.getByRole('region', { name: /Contribution calendar/ })
   const lastDayTitle = (page: Page) => calendar(page).locator('rect > title').last()
   const cell = (page: Page, date: RegExp) => calendar(page).locator('rect').filter({ has: page.locator('title', { hasText: date }) })
@@ -40,6 +40,8 @@ test.describe('contribution calendar refresh on a narrow screen', () => {
     // one week fewer, so every column moves and the SVG rescales.
     const nextDay = contributionsBody(contributionDays(new Date('2026-11-21T00:00:00Z')))
     githubMock.respond('contributions', { body: contributionsBody() }, { body: nextDay })
+    // GitHub reports new activity after the page loads, which triggers the reload.
+    githubMock.respond('events', { body: [] }, { body: eventsBody(new Date(FIXED_NOW.getTime() + 30_000)) })
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openHome(page)
@@ -57,7 +59,7 @@ test.describe('contribution calendar refresh on a narrow screen', () => {
     expect(before).toBeLessThan(80)
     await expect(june).toBeInViewport()
 
-    await page.clock.fastForward(refreshMs)
+    await page.clock.fastForward(checkMs + 1000)
     await expect.poll(() => githubMock.requests('contributions')).toBe(2)
     await expect(lastDayTitle(page)).toHaveText(/Saturday, November 21, 2026/)
     // The refresh did change the columns.
@@ -75,5 +77,28 @@ test.describe('contribution calendar refresh on a narrow screen', () => {
     expect(Math.abs((await offsetInView(june)) - before)).toBeLessThan(column / 4)
     const state = await calendar(page).evaluate((el) => el.scrollLeft + el.clientWidth >= el.scrollWidth - 2)
     expect(state, 'still scrolled back, not pinned to the latest week').toBe(false)
+  })
+})
+
+test.describe('contribution freshness', () => {
+  test.use({ fakeTimers: true })
+
+  test('reloads past the provider cache only after GitHub reports new activity, then stops', async ({ page, githubMock }) => {
+    githubMock.respond('events', { body: [] }, { body: eventsBody(new Date(FIXED_NOW.getTime() + 20_000)) })
+    await openHome(page)
+    await page.locator('#github').scrollIntoViewIfNeeded()
+    await expect.poll(() => githubMock.requests('contributions')).toBe(1)
+
+    // No new activity yet: a later check changes nothing.
+    await page.clock.fastForward(61_000)
+    await expect.poll(() => githubMock.requests('events')).toBe(2)
+    await expect.poll(() => githubMock.requests('contributions')).toBe(2)
+
+    // That reload counts as fresh, so the same activity does not trigger another.
+    githubMock.respond('events', { body: eventsBody(new Date(FIXED_NOW.getTime() + 20_000)) })
+    await page.clock.fastForward(61_000)
+    await expect.poll(() => githubMock.requests('events')).toBe(3)
+    await page.clock.fastForward(1000)
+    expect(githubMock.requests('contributions')).toBe(2)
   })
 })

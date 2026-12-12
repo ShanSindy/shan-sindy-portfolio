@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { github } from '../data/github'
 import { contributionsPayload, jsonResponse, repo, run } from '../test/fixtures'
-import { parseContributions, parseRepos, pickFeatured, type Repo } from './github'
+import { parseContributions, parseLatestActivity, parseRepos, pickFeatured, snapshotMayBeStale, type Repo } from './github'
 
 /**
  * The loaders keep a module-level request cache, so every loader test imports
@@ -285,7 +285,7 @@ describe('loadContributions', () => {
     expect(third).toEqual(first)
   })
 
-  it('makes a new request that revalidates when fresh data is asked for', async () => {
+  it('makes a new request that bypasses the provider cache when fresh data is asked for', async () => {
     const fetchMock = mockFetch(async () => jsonResponse(validPayload()))
     const { loadContributions } = await freshModule()
 
@@ -293,7 +293,7 @@ describe('loadContributions', () => {
     await loadContributions(true)
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-cache' })
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-store' })
   })
 
   it('rejects on an HTTP error and tries again on the next call', async () => {
@@ -509,5 +509,63 @@ describe('loadFeaturedRepos', () => {
     const { loadFeaturedRepos } = await freshModule()
 
     await expect(loadFeaturedRepos()).rejects.toThrow('Unexpected repository data')
+  })
+})
+
+describe('contribution freshness', () => {
+  const NOW = Date.parse('2026-12-12T09:00:00Z')
+  const minutesAgo = (m: number) => NOW - m * 60_000
+  const event = (type: string, at: number) => ({ type, created_at: new Date(at).toISOString() })
+
+  it('reads the newest event that counts as a contribution', () => {
+    const json = [event('WatchEvent', minutesAgo(1)), event('PushEvent', minutesAgo(10)), event('IssuesEvent', minutesAgo(30))]
+    expect(parseLatestActivity(json)).toBe(minutesAgo(10))
+    expect(parseLatestActivity([event('WatchEvent', minutesAgo(1)), { type: 5 }, null])).toBeNull()
+    expect(() => parseLatestActivity({})).toThrow('Unexpected event data')
+  })
+
+  it('treats the snapshot as stale only for recent activity newer than the last fresh load', () => {
+    expect(snapshotMayBeStale(minutesAgo(5), 0, NOW)).toBe(true)
+    // The last fresh load already saw it.
+    expect(snapshotMayBeStale(minutesAgo(5), minutesAgo(2), NOW)).toBe(false)
+    // Activity from the past day is certainly inside the cached snapshot.
+    expect(snapshotMayBeStale(minutesAgo(24 * 60), 0, NOW)).toBe(false)
+    expect(snapshotMayBeStale(null, 0, NOW)).toBe(false)
+  })
+
+  it('asks the provider’s cache to refetch only on a fresh load, and remembers when', async () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+    })
+    const { loadContributions } = await freshModule()
+    const fetchMock = mockFetch(() => Promise.resolve(jsonResponse(validPayload())))
+    await loadContributions()
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'default' })
+    await loadContributions(true)
+    // 'no-store' makes the browser send Cache-Control: no-cache, the provider's documented bypass.
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-store' })
+    expect(Number(store.get('github-contributions-fresh-at'))).toBeGreaterThan(0)
+  })
+
+  it('the probe reports stale after new activity and fresh once reloaded', async () => {
+    const { contributionsProbe, loadContributions } = await freshModule()
+    const activity = Date.now() - 60_000
+    const fetchMock = vi.fn<typeof fetch>((input) =>
+      Promise.resolve(
+        jsonResponse(input === github.eventsUrl ? [event('PushEvent', activity)] : validPayload()),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await contributionsProbe.check()).toBe(true)
+    await loadContributions(true)
+    expect(await contributionsProbe.check()).toBe(false)
+  })
+
+  it('the probe never asks for a reload when the events feed fails', async () => {
+    const { contributionsProbe } = await freshModule()
+    mockFetch(() => Promise.resolve(jsonResponse({ message: 'rate limited' }, 403)))
+    expect(await contributionsProbe.check()).toBe(false)
   })
 })

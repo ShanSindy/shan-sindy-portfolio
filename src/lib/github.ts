@@ -41,7 +41,15 @@ export interface Repo {
 const TIMEOUT_MS = 10_000
 const requests = new Map<string, Promise<unknown>>()
 
-function getParsed<T>(url: string, accept: string, parse: (json: unknown) => T, fresh = false): Promise<T> {
+function getParsed<T>(
+  url: string,
+  accept: string,
+  parse: (json: unknown) => T,
+  fresh = false,
+  // 'no-cache' revalidates with the browser cache only (Cache-Control: max-age=0). 'no-store' also
+  // sends Cache-Control: no-cache, which is what asks a shared cache or CDN to refetch from the source.
+  freshCache: RequestCache = 'no-cache',
+): Promise<T> {
   const cached = fresh ? undefined : (requests.get(url) as Promise<T> | undefined)
   if (cached) return cached
 
@@ -49,7 +57,7 @@ function getParsed<T>(url: string, accept: string, parse: (json: unknown) => T, 
     headers: { Accept: accept },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     // A refresh revalidates instead of reusing the browser's cached copy.
-    cache: fresh ? 'no-cache' : 'default',
+    cache: fresh ? freshCache : 'default',
   })
     .then((response) => {
       if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
@@ -135,8 +143,79 @@ export function pickFeatured(repos: Repo[]): Repo[] {
    Public loaders (stable references, safe to pass to hooks)
 --------------------------------------------------------------------------- */
 
+/* ---------------------------------------------------------------------------
+   Contribution freshness
+   The calendar comes from a community scraper that keeps each result in a CDN
+   cache for about an hour (measured here: up to 84 minutes). A browser's
+   "max-age=0" revalidation is ignored by that cache, so refreshing the page
+   or the old 30-minute reload only re-read the same stale copy. The provider
+   documents one way past its cache, a "Cache-Control: no-cache" request, and
+   asks that it is not used by default. So it is used only on evidence: when
+   GitHub's own public events show activity newer than the last snapshot this
+   browser knows to be fresh, and for a visitor's explicit retry.
+--------------------------------------------------------------------------- */
+
+const FRESH_AT_KEY = 'github-contributions-fresh-at'
+/** Activity older than this is certainly inside the provider's cached snapshot. */
+export const ACTIVITY_WINDOW_MS = 3 * 60 * 60_000
+/** Public events that count as contributions on the profile calendar. */
+const COUNTED_EVENTS = ['PushEvent', 'PullRequestEvent', 'IssuesEvent', 'PullRequestReviewEvent']
+
+function readFreshAt(): number {
+  try {
+    const value = Number(globalThis.localStorage.getItem(FRESH_AT_KEY))
+    return Number.isFinite(value) && value > 0 ? value : 0
+  } catch {
+    return 0
+  }
+}
+let lastFreshAt = readFreshAt()
+
+function markFresh(at: number) {
+  lastFreshAt = at
+  try {
+    globalThis.localStorage.setItem(FRESH_AT_KEY, String(at))
+  } catch {
+    /* storage unavailable: keep it in memory only */
+  }
+}
+
+/** Time (ms) of the newest contribution-type public event, or null. */
+export function parseLatestActivity(json: unknown): number | null {
+  if (!Array.isArray(json)) throw new Error('Unexpected event data')
+  let latest: number | null = null
+  for (const item of json) {
+    if (!isRecord(item) || typeof item.type !== 'string' || !COUNTED_EVENTS.includes(item.type)) continue
+    const at = typeof item.created_at === 'string' ? Date.parse(item.created_at) : NaN
+    if (Number.isFinite(at) && (latest === null || at > latest)) latest = at
+  }
+  return latest
+}
+
+/** True when activity happened after the last known-fresh snapshot and recently enough to matter. */
+export function snapshotMayBeStale(latestActivity: number | null, freshAt: number, now: number): boolean {
+  return latestActivity !== null && latestActivity > freshAt && now - latestActivity < ACTIVITY_WINDOW_MS
+}
+
 export function loadContributions(fresh = false): Promise<ContributionData> {
-  return getParsed(github.contributionsUrl, 'application/json', parseContributions, fresh)
+  const startedAt = Date.now()
+  const request = getParsed(github.contributionsUrl, 'application/json', parseContributions, fresh, 'no-store')
+  if (fresh) request.then(() => markFresh(startedAt), () => undefined)
+  return request
+}
+
+/** Cheap check (GitHub's cached, unauthenticated events feed) for whether to bypass the provider's cache. */
+export const contributionsProbe = {
+  everyMs: github.freshnessCheckSeconds * 1000,
+  async check(): Promise<boolean> {
+    const response = await fetch(github.eventsUrl, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-cache',
+    })
+    if (!response.ok) return false
+    return snapshotMayBeStale(parseLatestActivity(await response.json()), lastFreshAt, Date.now())
+  },
 }
 
 const parseFeatured = (json: unknown) => pickFeatured(parseRepos(json))

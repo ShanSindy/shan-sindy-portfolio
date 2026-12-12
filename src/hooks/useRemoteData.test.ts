@@ -160,3 +160,37 @@ describe('useRemoteData', () => {
     expect(calls).toHaveLength(2)
   })
 })
+
+describe('useRemoteData freshness probe', () => {
+  it('reloads only when the probe reports stale data', async () => {
+    useFakeClock()
+    try {
+      const { load, calls } = controlledLoader()
+      const answers = [false, true, false]
+      const probe = { everyMs: REFRESH_MS, check: vi.fn(() => Promise.resolve(answers.shift() ?? false)) }
+      renderHook(() => useRemoteData(load, true, undefined, probe))
+      await act(async () => {})
+      expect(probe.check).toHaveBeenCalledTimes(1) // immediate check: fresh
+      expect(calls).toHaveLength(1) // initial load only
+
+      advance(REFRESH_MS)
+      await act(async () => {})
+      expect(probe.check).toHaveBeenCalledTimes(2) // stale
+      expect(calls).toHaveLength(2)
+      expect(calls[1].fresh).toBe(true)
+      calls[1].request.resolve('fresh')
+      await act(async () => {
+        await Promise.resolve()
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      advance(REFRESH_MS)
+      await act(async () => {})
+      expect(probe.check).toHaveBeenCalledTimes(3) // fresh again
+      expect(calls).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

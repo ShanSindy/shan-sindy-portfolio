@@ -110,6 +110,10 @@ repository, so update `projects.ts` when a project changes.
 Screenshots in `src/assets/images/projects/` are WebP at 1440 and 800 px wide,
 captured from the running local demos with synthetic data.
 
+### GitHub contribution freshness
+
+The calendar comes from a free community scraper ([github-contributions-api](https://github.com/grubersjoe/github-contributions-api)) whose results sit in a CDN cache for about an hour (up to ~84 minutes was measured). The site loads the cached copy, then checks GitHub's own public events feed once a minute while the tab is visible. Only when that feed shows activity newer than the last snapshot this browser knows to be fresh does it reload with `Cache-Control: no-cache`, the bypass the provider documents and asks not to be used by default. A visitor's Retry also bypasses it. Unavoidable delays: GitHub caches the events feed for 5 minutes, and private contributions never appear in it, so those can take up to the provider's hour.
+
 ### Travel globe
 
 The globe in "Beyond the keyboard." reads its places from `src/data/travel.ts`. To add a destination, add one entry (name, detail line, latitude, longitude, group, and `city` or `region` scope); the list, markers, labels and turning all follow. Use a city centre for a city and an approximate geographic centre for a state or country, and publish nothing beyond the place name. The globe is drawn by [COBE](https://github.com/shuding/cobe) (MIT licence, no dependencies, about 10 kB gzipped), which bundles its own dotted world map, so nothing is fetched at runtime. It loads only when the section nears the viewport, draws only while visible, and falls back to the plain destination list without WebGL.

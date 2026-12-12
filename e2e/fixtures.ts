@@ -54,7 +54,12 @@ export function reposBody() {
   ]
 }
 
-export type Source = 'contributions' | 'repos'
+/** A public event body (a push) at the given time, as the events feed returns it. */
+export function eventsBody(at: Date) {
+  return [{ type: 'PushEvent', created_at: at.toISOString() }]
+}
+
+export type Source = 'contributions' | 'repos' | 'events'
 
 /** One response to a GitHub data request. */
 export interface MockResponse {
@@ -74,7 +79,7 @@ export interface GitHubMock {
 }
 
 const sourceOf = (url: string): Source | null =>
-  url === github.contributionsUrl ? 'contributions' : url === github.reposUrl ? 'repos' : null
+  url === github.contributionsUrl ? 'contributions' : url === github.reposUrl ? 'repos' : url === github.eventsUrl ? 'events' : null
 
 type Fixtures = {
   githubMock: GitHubMock
@@ -89,11 +94,12 @@ export const test = base.extend<Fixtures>({
     async ({ page, baseURL, fakeTimers }, use) => {
       // Requests that tried to leave the test environment.
       const blockedRequests: string[] = []
-      const queues: Record<Source, MockResponse[]> = { contributions: [], repos: [] }
-      const counts: Record<Source, number> = { contributions: 0, repos: 0 }
+      const queues: Record<Source, MockResponse[]> = { contributions: [], repos: [], events: [] }
+      const counts: Record<Source, number> = { contributions: 0, repos: 0, events: 0 }
       const defaults: Record<Source, () => MockResponse> = {
         contributions: () => ({ body: contributionsBody() }),
         repos: () => ({ body: reposBody() }),
+        events: () => ({ body: [] }),
       }
 
       if (fakeTimers) await page.clock.install({ time: FIXED_NOW })
