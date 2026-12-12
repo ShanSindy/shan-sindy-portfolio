@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { places } from '../data/travel'
-import { anglesFor, clamp, easeInOut, nearestAngle, project } from './globe'
+import { anglesFor, clamp, easeInOut, nearestAngle, project, spread } from './globe'
 
 describe('project', () => {
   // Reference positions read from COBE 2.2's own marker anchors (percent of a
@@ -51,5 +51,38 @@ describe('helpers', () => {
     expect(easeInOut(0)).toBe(0)
     expect(easeInOut(1)).toBe(1)
     expect(easeInOut(0.5)).toBeCloseTo(0.5)
+  })
+})
+
+describe('spread', () => {
+  const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
+
+  it('leaves points that are far enough apart where they are', () => {
+    const result = spread([{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 100, y: 0 }], 24, 40)
+    expect(result.get('a')).toEqual({ x: 0, y: 0 })
+    expect(result.get('b')).toEqual({ x: 100, y: 0 })
+  })
+
+  it('separates nearly coincident points so each can be pointed at', () => {
+    const points = [
+      { id: 'nyc', x: 200, y: 100 },
+      { id: 'newark', x: 201, y: 101 },
+      { id: 'other', x: 203, y: 99 },
+    ]
+    const result = spread(points, 24, 60)
+    for (const [a, b] of [['nyc', 'newark'], ['nyc', 'other'], ['newark', 'other']] as const) {
+      expect(distance(result.get(a)!, result.get(b)!)).toBeGreaterThanOrEqual(23)
+    }
+  })
+
+  it('keeps the pinned point exactly where it is and never moves anything beyond the limit', () => {
+    const points = [
+      { id: 'a', x: 50, y: 50 },
+      { id: 'b', x: 50, y: 50 },
+      { id: 'c', x: 51, y: 50 },
+    ]
+    const result = spread(points, 24, 30, 'b')
+    expect(result.get('b')).toEqual({ x: 50, y: 50 })
+    for (const p of points) expect(distance(result.get(p.id)!, p)).toBeLessThanOrEqual(30.0001)
   })
 })

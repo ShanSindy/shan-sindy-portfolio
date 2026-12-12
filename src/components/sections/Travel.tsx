@@ -54,7 +54,7 @@ export function Travel() {
       id="beyond"
       label="Personal"
       heading="Beyond the keyboard."
-      intro="Nashville is home, Kurdistan is my heritage, and exploring the world is something I enjoy."
+      intro="Nashville is home, I’m proud of my Kurdish roots, and I enjoy exploring the world."
     >
       <Reveal>
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
@@ -136,10 +136,10 @@ export function Travel() {
               ))}
             </div>
             <ul aria-label="Marker key" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
-              {(['home', 'heritage', 'travel'] as const).map((category) => (
+              {(['home', 'family-roots', 'explored'] as const).map((category) => (
                 <li key={category} className="flex items-center gap-1.5">
-                  <PlaceGlyph place={{ group: category === 'travel' ? 'international' : category }} className="h-3.5 w-3.5" />
-                  {category === 'home' ? 'Home' : category === 'heritage' ? 'Heritage and family roots' : 'Places I have visited'}
+                  <PlaceGlyph place={{ group: category === 'explored' ? 'international' : category }} className="h-3.5 w-3.5" />
+                  {category === 'home' ? 'Home' : category === 'family-roots' ? 'Family Roots' : 'Places I’ve Explored'}
                 </li>
               ))}
             </ul>

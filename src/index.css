@@ -26,9 +26,9 @@
   /* Per-project accents, used only on that project's labels and rules. */
   --medibridge: #1d4ed8;
   --dataflowfoundry: #086b66;
-  /* Travel globe: blue for home, gold for heritage (teal accent for places visited). */
+  /* Travel globe: blue for home, gold for family roots (teal accent for places explored). */
   --place-home: #1d4ed8;
-  --place-heritage: #8f5f00;
+  --place-roots: #8f5f00;
   color-scheme: light;
 }
 
@@ -49,7 +49,7 @@
   --medibridge: #8ab4ff;
   --dataflowfoundry: #2de2d0;
   --place-home: #7fb0ff;
-  --place-heritage: #fbbf24;
+  --place-roots: #fbbf24;
   color-scheme: dark;
 }
 
@@ -71,7 +71,7 @@
   --color-medibridge: var(--medibridge);
   --color-dataflowfoundry: var(--dataflowfoundry);
   --color-place-home: var(--place-home);
-  --color-place-heritage: var(--place-heritage);
+  --color-place-heritage: var(--place-roots);
 
   --animate-ring-spin: ring-spin 9s linear infinite;
   --animate-glow-pulse: glow-pulse 4.5s ease-in-out infinite;

@@ -2,7 +2,7 @@ import createGlobe, { type Globe } from 'cobe'
 import { useEffect, useRef, useState } from 'react'
 import { categoryOf, type Place } from '../../data/travel'
 import { PlaceGlyph } from './PlaceGlyph'
-import { anglesFor, clamp, easeInOut, nearestAngle, project, RADIUS } from '../../lib/globe'
+import { anglesFor, clamp, easeInOut, nearestAngle, project, RADIUS, spread } from '../../lib/globe'
 import { useDocumentTheme } from './useDocumentTheme'
 
 type Rgb = [number, number, number]
@@ -16,7 +16,7 @@ interface Look {
   mapBaseBrightness: number
   marker: Rgb
   home: Rgb
-  heritage: Rgb
+  familyRoots: Rgb
 }
 
 /** Colours for each theme, matched to the site's accent (#086b66 light, #2de2d0 dark). */
@@ -30,7 +30,7 @@ const looks: Record<'light' | 'dark', Look> = {
     mapBaseBrightness: 0.04,
     marker: [0.03, 0.42, 0.4],
     home: [0.11, 0.31, 0.85],
-    heritage: [0.78, 0.52, 0.02],
+    familyRoots: [0.78, 0.52, 0.02],
   },
   dark: {
     dark: 1,
@@ -41,7 +41,7 @@ const looks: Record<'light' | 'dark', Look> = {
     mapBaseBrightness: 0.02,
     marker: [0.18, 0.89, 0.82],
     home: [0.5, 0.69, 1],
-    heritage: [1, 0.75, 0.15],
+    familyRoots: [1, 0.75, 0.15],
   },
 }
 
@@ -70,6 +70,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const markerEls = useRef(new Map<string, HTMLButtonElement>())
+  const leaderEls = useRef(new Map<string, SVGLineElement>())
   const [size, setSize] = useState(0)
 
   // Everything the animation loop reads lives in refs, so frames never re-render React.
@@ -119,37 +120,62 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     let onScreen = false
     let raf = 0
     let last = 0
-    let turn: { from: { phi: number; theta: number }; to: { phi: number; theta: number }; start: number } | null = null
+    type Pose = { phi: number; theta: number }
+    let turn: { from: Pose; to: Pose; start: number } | null = null
 
     const draw = () => {
       const { phi, theta } = view.current
       const state = live.current
+      const projected = state.places.map((place) => ({ place, p: project(place.lat, place.lng, phi, theta) }))
       globe?.update({
         phi,
         theta,
         // COBE also draws markers on the far side, faintly; leave those out.
-        markers: state.places
-          .filter((place) => project(place.lat, place.lng, phi, theta).visible)
-          .map((place) => {
-          const selected = place.id === state.selectedId
-          const category = categoryOf(place)
-          return {
-            location: [place.lat, place.lng] as [number, number],
-            size: (category === 'travel' ? 0.045 : 0.06) + (selected ? 0.02 : 0),
-            color: category === 'home' ? look.home : category === 'heritage' ? look.heritage : look.marker,
-          }
-        }),
+        markers: projected
+          .filter(({ p }) => p.visible)
+          .map(({ place }) => {
+            const selected = place.id === state.selectedId
+            const category = categoryOf(place)
+            return {
+              location: [place.lat, place.lng] as [number, number],
+              size: ((category === 'explored' ? 0.045 : 0.06) + (selected ? 0.02 : 0)) ,
+              color: category === 'home' ? look.home : category === 'family-roots' ? look.familyRoots : look.marker,
+            }
+          }),
       })
-      for (const place of state.places) {
+
+      // Pointing targets sit over each place. Where places are closer together than a
+      // fingertip, the targets are nudged apart (the selected one stays put) and a thin
+      // line links each back to its true spot, so every place can be chosen on its own.
+      const px = state.size || 1
+      const onNear = projected.filter(({ p }) => p.visible)
+      const shifted = spread(
+        onNear.map(({ place, p }) => ({ id: place.id, x: p.x * px, y: p.y * px })),
+        px < 420 ? 24 : 28,
+        px * 0.14,
+        state.selectedId,
+      )
+      for (const { place, p } of projected) {
         const el = markerEls.current.get(place.id)
         if (!el) continue
-        const p = project(place.lat, place.lng, phi, theta)
-        el.style.left = `${p.x * 100}%`
-        el.style.top = `${p.y * 100}%`
+        const at = shifted.get(place.id)
+        const x = at ? at.x : p.x * px
+        const y = at ? at.y : p.y * px
+        el.style.left = `${(x / px) * 100}%`
+        el.style.top = `${(y / px) * 100}%`
         el.style.opacity = p.visible ? String(clamp(p.depth * 4, 0, 1)) : '0'
         el.style.pointerEvents = p.visible ? 'auto' : 'none'
         // The selected marker stays on top of any neighbour's pointing area.
         el.style.zIndex = String(Math.round(p.depth * 10) + 10 + (place.id === state.selectedId ? 100 : 0))
+        const line = leaderEls.current.get(place.id)
+        if (line) {
+          const moved = Math.hypot(x - p.x * px, y - p.y * px)
+          line.setAttribute('x1', String(p.x * px))
+          line.setAttribute('y1', String(p.y * px))
+          line.setAttribute('x2', String(x))
+          line.setAttribute('y2', String(y))
+          line.style.opacity = p.visible && moved > 3 ? '0.7' : '0'
+        }
       }
     }
 
@@ -292,10 +318,24 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
       />
       {/* Pointer-only markers over the canvas: the destination list is the accessible control. */}
       <div aria-hidden="true" className="absolute inset-0">
+        <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-ink">
+          {places.map((place) => (
+            <line
+              key={place.id}
+              ref={(el) => {
+                if (el) leaderEls.current.set(place.id, el)
+                else leaderEls.current.delete(place.id)
+              }}
+              stroke="currentColor"
+              strokeWidth="1"
+              opacity="0"
+            />
+          ))}
+        </svg>
         {places.map((place) => {
           const selected = place.id === selectedId
           const category = categoryOf(place)
-          const ring = category === 'home' ? 'border-place-home' : category === 'heritage' ? 'border-place-heritage' : 'border-accent'
+          const ring = category === 'home' ? 'border-place-home' : category === 'family-roots' ? 'border-place-roots' : 'border-accent'
           return (
             <button
               key={place.id}
@@ -313,24 +353,24 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
               className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-1.5 opacity-0"
               style={{ left: '50%', top: '50%' }}
             >
-              {/* Home and heritage always show their shape (house, star); places visited show a ring when chosen. */}
+              {/* Home and family roots always show their shape (house, star); places explored show a ring when chosen. */}
               <span
                 className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 bg-raised/80 transition ${ring} ${
                   selected
                     ? 'scale-110 opacity-100'
-                    : category === 'travel'
-                      ? 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100'
+                    : category === 'explored'
+                      ? 'scale-75 opacity-80 group-hover:scale-100 group-hover:opacity-100'
                       : 'scale-90 opacity-95 group-hover:scale-100'
                 }`}
               >
-                {category !== 'travel' && <PlaceGlyph place={place} className="h-3 w-3" />}
+                {category !== 'explored' && <PlaceGlyph place={place} className="h-3 w-3" />}
               </span>
               <span
                 className={`pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-md border border-line bg-raised/95 px-2 py-1 text-xs font-medium whitespace-nowrap text-ink shadow-sm transition ${
                   selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                 }`}
               >
-                {category === 'home' ? `${place.name} · home` : category === 'heritage' ? `${place.name} · heritage` : place.name}
+                {category === 'home' ? `${place.name} · home` : category === 'family-roots' ? `${place.name} · family roots` : place.name}
               </span>
             </button>
           )

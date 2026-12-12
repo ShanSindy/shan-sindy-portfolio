@@ -2,43 +2,53 @@ import { describe, expect, it } from 'vitest'
 import { categoryOf, home, placeNames, places, placesByCategory } from './travel'
 
 describe('travel places', () => {
-  it('lists exactly the confirmed destinations, with the preferred display names', () => {
+  it('lists exactly the confirmed places, with the preferred display names', () => {
     expect(places.map((place) => place.name)).toEqual([
       'Nashville',
       'Zaxo, Kurdistan',
       'New York City',
-      'Ohio',
+      'Newark',
       'Atlanta',
       'Toronto',
       'Niagara Falls',
-      'Japan',
+      'Osaka',
+      'Kyoto',
+      'Nara',
+      'Tokyo',
       'Dominican Republic',
     ])
   })
 
-  it('has one home, which is Nashville and is not a travel destination', () => {
+  it('has no Ohio and no generic Japan marker', () => {
+    const names = places.map((place) => place.name.toLowerCase())
+    expect(names).not.toContain('ohio')
+    expect(names).not.toContain('japan')
+    expect(places.some((place) => place.id === 'ohio' || place.id === 'japan')).toBe(false)
+  })
+
+  it('has one home, which is Nashville and is not an explored place', () => {
     expect(places.filter((place) => categoryOf(place) === 'home')).toEqual([home])
     expect(home.name).toBe('Nashville')
-    const travel = places.filter((place) => categoryOf(place) === 'travel')
-    expect(travel.map((place) => place.id)).not.toContain('nashville')
+    expect(places.filter((place) => categoryOf(place) === 'explored').map((place) => place.id)).not.toContain('nashville')
   })
 
-  it('treats Zaxo, Kurdistan as heritage and family roots, not as a trip', () => {
-    const heritage = places.filter((place) => categoryOf(place) === 'heritage')
-    expect(heritage).toHaveLength(1)
-    expect(heritage[0]).toMatchObject({ id: 'zaxo', name: 'Zaxo, Kurdistan', note: 'My heritage and family roots.' })
-    expect(places.filter((place) => categoryOf(place) === 'travel').map((place) => place.name)).not.toContain('Zaxo, Kurdistan')
+  it('treats Zaxo, Kurdistan as family roots, not as a trip', () => {
+    const roots = places.filter((place) => categoryOf(place) === 'family-roots')
+    expect(roots).toHaveLength(1)
+    expect(roots[0]).toMatchObject({ id: 'zaxo', name: 'Zaxo, Kurdistan', note: 'Where my family comes from.' })
+    expect(places.filter((place) => categoryOf(place) === 'explored').map((place) => place.name)).not.toContain('Zaxo, Kurdistan')
   })
 
-  it('keeps every confirmed travel destination, grouped as the owner described them', () => {
-    const travel = placesByCategory().find((entry) => entry.category === 'travel')!
-    const byArea = Object.fromEntries(travel.sections.map((section) => [section.label, section.places.map((place) => place.name)]))
-    expect(byArea['United States']).toEqual(['New York City', 'Ohio', 'Atlanta'])
-    expect(byArea.International).toEqual(['Toronto', 'Niagara Falls', 'Japan', 'Dominican Republic'])
+  it('groups the places explored as the owner listed them', () => {
+    const explored = placesByCategory().find((entry) => entry.category === 'explored')!
+    expect(explored.label).toBe('Places I’ve Explored')
+    const byArea = Object.fromEntries(explored.sections.map((section) => [section.label, section.places.map((place) => place.name)]))
+    expect(byArea['United States']).toEqual(['New York City', 'Newark', 'Atlanta'])
+    expect(byArea.International).toEqual(['Toronto', 'Niagara Falls', 'Osaka', 'Kyoto', 'Nara', 'Tokyo', 'Dominican Republic'])
   })
 
-  it('orders the display home, heritage, then travel destinations', () => {
-    expect(placesByCategory().map((entry) => entry.label)).toEqual(['Home', 'Heritage', 'Travel destinations'])
+  it('orders the display home, family roots, then places explored', () => {
+    expect(placesByCategory().map((entry) => entry.label)).toEqual(['Home', 'Family Roots', 'Places I’ve Explored'])
   })
 
   it('has unique ids and valid coordinates', () => {
@@ -51,32 +61,40 @@ describe('travel places', () => {
     }
   })
 
-  it('puts each place in the right part of the world', () => {
+  it('puts each place where it really is', () => {
     const at = (id: string) => places.find((place) => place.id === id)!
-    expect(at('nashville')).toMatchObject({ lat: expect.closeTo(36.16, 1), lng: expect.closeTo(-86.78, 1) })
-    expect(at('toronto').lat).toBeGreaterThan(43)
-    expect(at('niagara-falls').lat).toBeLessThan(at('toronto').lat)
-    expect(at('japan').lng).toBeGreaterThan(129)
-    expect(at('japan').lng).toBeLessThan(146)
-    expect(at('dominican-republic').lat).toBeGreaterThan(17.5)
-    expect(at('dominican-republic').lat).toBeLessThan(20)
-    // Zakho, Kurdistan Region of Iraq: near the Turkish border.
-    expect(at('zaxo').lat).toBeCloseTo(37.14, 1)
-    expect(at('zaxo').lng).toBeCloseTo(42.69, 1)
+    const near = (id: string, lat: number, lng: number) => {
+      expect(at(id).lat).toBeCloseTo(lat, 1)
+      expect(at(id).lng).toBeCloseTo(lng, 1)
+    }
+    near('nashville', 36.16, -86.78)
+    near('new-york-city', 40.71, -74.0)
+    near('newark', 40.74, -74.17) // Newark, New Jersey (not Newark, Delaware or Ohio)
+    near('atlanta', 33.75, -84.39)
+    near('toronto', 43.65, -79.38)
+    near('niagara-falls', 43.09, -79.08)
+    near('osaka', 34.69, 135.5)
+    near('kyoto', 35.01, 135.77)
+    near('nara', 34.69, 135.8)
+    near('tokyo', 35.68, 139.65)
+    near('dominican-republic', 18.74, -70.16)
+    near('zaxo', 37.14, 42.69) // Zakho, Kurdistan Region of Iraq, near the Turkish border
   })
 
-  it('marks states and countries as regions, not as cities visited', () => {
-    expect(places.filter((place) => place.scope === 'region').map((place) => place.name)).toEqual([
-      'Ohio',
-      'Japan',
-      'Dominican Republic',
-    ])
+  it('keeps close cities as separate places', () => {
+    const at = (id: string) => places.find((place) => place.id === id)!
+    expect(at('osaka').lng).not.toBe(at('kyoto').lng)
+    expect(at('new-york-city').lat).not.toBe(at('newark').lat)
   })
 
-  it('names no clubs or hobbies and no places beyond the list', () => {
+  it('marks only the Dominican Republic as a country-level marker', () => {
+    expect(places.filter((place) => place.scope === 'region').map((place) => place.name)).toEqual(['Dominican Republic'])
+  })
+
+  it('names no clubs, hobbies, personal details or removed places', () => {
     const text = JSON.stringify(places).toLowerCase()
     // Nothing is claimed about birthplace, citizenship, religion, politics or other family details.
-    for (const banned of ['born', 'birth', 'citizen', 'relig', 'politic', 'mother', 'father', 'parents', 'madrid', 'chelsea', 'soccer', 'football', 'fitness', 'workout', 'columbus', 'tokyo', 'santo domingo']) {
+    for (const banned of ['born', 'birth', 'citizen', 'relig', 'politic', 'mother', 'father', 'parents', 'heritage', 'ohio', 'columbus', 'madrid', 'chelsea', 'soccer', 'football', 'fitness', 'workout', 'santo domingo']) {
       expect(text).not.toContain(banned)
     }
     expect(placeNames).toHaveLength(places.length)
