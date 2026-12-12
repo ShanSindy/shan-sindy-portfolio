@@ -25,6 +25,8 @@ export function useRemoteData<T>(
   load: (fresh: boolean) => Promise<T>,
   enabled: boolean,
   refreshMs?: number,
+  /** A stable object. `check` is polled while the tab is visible; the data reloads when it resolves true. */
+  probe?: { everyMs: number; check: () => Promise<boolean> },
 ): RemoteData<T> {
   const [settled, setSettled] = useState<Settled<T> | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -96,6 +98,40 @@ export function useRemoteData<T>(
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [enabled, load, refreshMs, deliver])
+
+  // Freshness probe: reload only when the check says the data is out of date.
+  useEffect(() => {
+    if (!enabled || !probe) return
+    let active = true
+    let busy = false
+    const run = () => {
+      if (busy || document.visibilityState !== 'visible') return
+      busy = true
+      probe
+        .check()
+        .then((stale) => {
+          if (!active || !stale) return
+          const id = ++started.current
+          return load(true).then((data) => {
+            if (active) deliver(id, data)
+          })
+        })
+        .catch(() => {
+          /* keep the last good data */
+        })
+        .finally(() => {
+          busy = false
+        })
+    }
+    run()
+    const timer = window.setInterval(run, probe.everyMs)
+    document.addEventListener('visibilitychange', run)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', run)
+    }
+  }, [enabled, load, probe, deliver])
 
   if (settled === null) return { status: 'loading', retry }
   return settled.ok
