@@ -114,6 +114,8 @@ captured from the running local demos with synthetic data.
 
 The globe in "Beyond the keyboard." reads its places from `src/data/travel.ts`. To add a destination, add one entry (name, detail line, latitude, longitude, group, and `city` or `region` scope); the list, markers, labels and turning all follow. Use a city centre for a city and an approximate geographic centre for a state or country, and publish nothing beyond the place name. The globe is drawn by [COBE](https://github.com/shuding/cobe) (MIT licence, no dependencies, about 10 kB gzipped), which bundles its own dotted world map, so nothing is fetched at runtime. It loads only when the section nears the viewport, draws only while visible, and falls back to the plain destination list without WebGL.
 
+Zoom (+, −, reset, or a two-finger pinch) is a real camera zoom, not a CSS scale, so the map stays sharp. COBE draws land as a fixed lattice of dots, so the dot count is raised with the square of the zoom to keep the spacing even; the shader loses precision above roughly 150,000 samples, so the count is capped at 144,000, which is why zoom stops at 4×. Markers use the same camera, so they stay on their places at every level, and close cities (New York City and Newark; Osaka, Kyoto and Nara) remain individually selectable.
+
 ## Adding the resume
 
 The resume is served from `public/Shan_Sindy_Resume.pdf` at

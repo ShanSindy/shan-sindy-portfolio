@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { places } from '../data/travel'
-import { anglesFor, clamp, easeInOut, nearestAngle, project, spread } from './globe'
+import { anglesFor, clamp, clampZoom, easeInOut, MAX_MAP_SAMPLES, MAX_ZOOM, mapSamplesFor, MIN_ZOOM, nearestAngle, project, spread, stepZoom } from './globe'
 
 describe('project', () => {
   // Reference positions read from COBE 2.2's own marker anchors (percent of a
@@ -16,6 +16,20 @@ describe('project', () => {
   ]
   it.each(cobe)('matches COBE for ($lat, $lng) at phi $phi, theta $theta', ({ lat, lng, phi, theta, x, y }) => {
     const p = project(lat, lng, phi, theta)
+    expect(p.x * 100).toBeCloseTo(x, 1)
+    expect(p.y * 100).toBeCloseTo(y, 1)
+  })
+
+  // Positions COBE reports when the camera is zoomed (scale 2.5, 4 and 1.6), as percentages of the canvas.
+  const zoomed: { lat: number; lng: number; phi: number; theta: number; scale: number; x: number; y: number }[] = [
+    { lat: 0, lng: 5, phi: 4.7124, theta: 0.2, scale: 2.5, x: 59.2615, y: 71.0283 },
+    { lat: 8, lng: 8, phi: 4.7124, theta: 0.2, scale: 2.5, x: 64.6444, y: 56.2073 },
+    { lat: 5, lng: 0, phi: 1, theta: 0.3, scale: 4, x: 141.502, y: -6.26804 },
+    { lat: -4, lng: 3, phi: 1, theta: 0.3, scale: 4, x: 134.034, y: 17.7984 },
+    { lat: 8, lng: 8, phi: 4.9124, theta: 0.6, scale: 1.6, x: 72.4327, y: 78.0394 },
+  ]
+  it.each(zoomed)('matches COBE at zoom $scale for ($lat, $lng)', ({ lat, lng, phi, theta, scale, x, y }) => {
+    const p = project(lat, lng, phi, theta, scale)
     expect(p.x * 100).toBeCloseTo(x, 1)
     expect(p.y * 100).toBeCloseTo(y, 1)
   })
@@ -84,5 +98,39 @@ describe('spread', () => {
     const result = spread(points, 24, 30, 'b')
     expect(result.get('b')).toEqual({ x: 50, y: 50 })
     for (const p of points) expect(distance(result.get(p.id)!, p)).toBeLessThanOrEqual(30.0001)
+  })
+})
+
+describe('zoom', () => {
+  it('steps through the levels and stops at the limits', () => {
+    expect(stepZoom(1, 'in')).toBe(1.6)
+    expect(stepZoom(1.6, 'in')).toBe(2.5)
+    expect(stepZoom(2.5, 'in')).toBe(4)
+    expect(stepZoom(4, 'in')).toBe(MAX_ZOOM)
+    expect(stepZoom(4, 'out')).toBe(2.5)
+    expect(stepZoom(1.6, 'out')).toBe(1)
+    expect(stepZoom(1, 'out')).toBe(MIN_ZOOM)
+  })
+
+  it('moves to the next level from a value a pinch left between levels', () => {
+    expect(stepZoom(2, 'in')).toBe(2.5)
+    expect(stepZoom(2, 'out')).toBe(1.6)
+    expect(stepZoom(3.9, 'out')).toBe(2.5)
+  })
+
+  it('clamps zoom into range', () => {
+    expect(clampZoom(0.2)).toBe(1)
+    expect(clampZoom(9)).toBe(4)
+    expect(clampZoom(2.2)).toBe(2.2)
+  })
+
+  it('keeps dot spacing steady by raising the land-dot count with the area, up to a safe cap', () => {
+    expect(mapSamplesFor(1, 16000)).toBe(16000)
+    expect(mapSamplesFor(2, 16000)).toBe(64000)
+    expect(mapSamplesFor(3, 16000)).toBe(144000)
+    expect(mapSamplesFor(4, 16000)).toBe(MAX_MAP_SAMPLES)
+    expect(mapSamplesFor(4, 9000)).toBe(MAX_MAP_SAMPLES)
+    expect(mapSamplesFor(2, 9000)).toBe(36000)
+    expect(MAX_MAP_SAMPLES).toBeLessThan(200_000)
   })
 })
