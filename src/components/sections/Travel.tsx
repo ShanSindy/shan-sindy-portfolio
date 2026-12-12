@@ -1,6 +1,7 @@
 import { useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { places, placesByGroup } from '../../data/travel'
+import { categoryOf, places, placesByCategory } from '../../data/travel'
+import { PlaceGlyph } from '../travel/PlaceGlyph'
 import { hasWebGL } from '../travel/webgl'
 import { Reveal } from '../ui/Reveal'
 import { Section } from '../ui/Section'
@@ -40,7 +41,7 @@ export function Travel() {
   }, [webgl])
 
   const selected = places.find((place) => place.id === selectedId) ?? places[0]
-  const groups = useMemo(() => placesByGroup(), [])
+  const groups = useMemo(() => placesByCategory(), [])
   const autoRotate = spinning && !reduceMotion
 
   const select = (id: string) => {
@@ -53,7 +54,7 @@ export function Travel() {
       id="beyond"
       label="Personal"
       heading="Beyond the keyboard."
-      intro="Nashville is home, but I also enjoy exploring different places, experiencing new cultures and seeing more of the world."
+      intro="Nashville is home, Kurdistan is my heritage, and exploring the world is something I enjoy."
     >
       <Reveal>
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
@@ -95,42 +96,66 @@ export function Travel() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="space-y-6">
+            <div className="space-y-7">
               {groups.map((group) => (
-                <div key={group.group}>
+                <div key={group.category}>
                   <h3 className="font-mono text-xs font-medium tracking-[0.16em] text-muted uppercase">{group.label}</h3>
-                  <ul className="mt-3 flex flex-wrap gap-2">
-                    {group.places.map((place) => {
-                      const active = place.id === selectedId
-                      return (
-                        <li key={place.id}>
-                          <button
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => select(place.id)}
-                            className={`rounded-xl border px-4 py-2.5 text-left text-sm transition ${
-                              active
-                                ? 'border-accent bg-accent/10 text-ink'
-                                : 'border-line text-ink hover:border-accent/60'
-                            }`}
-                          >
-                            <span className="font-medium">{place.name}</span>
-                            {place.group !== 'home' && <span className="block text-xs text-muted">{place.detail}</span>}
-                            {place.group === 'home' && <span className="block text-xs text-muted">{place.detail}</span>}
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  <div className="mt-3 space-y-4">
+                    {group.sections.map((section) => (
+                      <div key={section.label ?? group.category}>
+                        {section.label && <h4 className="mb-2 text-sm text-muted">{section.label}</h4>}
+                        <ul className="flex flex-wrap gap-2">
+                          {section.places.map((place) => {
+                            const active = place.id === selectedId
+                            return (
+                              <li key={place.id}>
+                                <button
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => select(place.id)}
+                                  className={`flex items-start gap-2.5 rounded-xl border px-4 py-2.5 text-left text-sm transition ${
+                                    active ? 'border-accent bg-accent/10 text-ink' : 'border-line text-ink hover:border-accent/60'
+                                  }`}
+                                >
+                                  <span className="mt-0.5">
+                                    <PlaceGlyph place={place} />
+                                  </span>
+                                  <span>
+                                    <span className="font-medium">{place.name}</span>
+                                    <span className="block text-xs text-muted">{place.detail}</span>
+                                  </span>
+                                </button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
-            <p className="mt-6 min-h-[2.75rem] text-sm text-pretty text-muted" aria-live="polite">
-              {selected.group === 'home'
-                ? `${selected.name} is home.`
-                : selected.scope === 'region'
-                  ? `${selected.name}: the marker shows the approximate centre of the ${selected.detail === 'Country' ? 'country' : 'state'}, not a specific city.`
-                  : `${selected.name} · ${selected.detail}.`}
+            <ul aria-label="Marker key" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+              {(['home', 'heritage', 'travel'] as const).map((category) => (
+                <li key={category} className="flex items-center gap-1.5">
+                  <PlaceGlyph place={{ group: category === 'travel' ? 'international' : category }} className="h-3.5 w-3.5" />
+                  {category === 'home' ? 'Home' : category === 'heritage' ? 'Heritage and family roots' : 'Places I have visited'}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 min-h-[3.25rem] text-sm text-pretty text-muted" aria-live="polite">
+              {selected.note ? (
+                <>
+                  <span className="block text-base font-medium text-ink">{selected.name}</span>
+                  {selected.note}
+                </>
+              ) : categoryOf(selected) === 'home' ? (
+                `${selected.name} is home.`
+              ) : selected.scope === 'region' ? (
+                `${selected.name}: the marker shows the approximate centre of the ${selected.detail === 'Country' ? 'country' : 'state'}, not a specific city.`
+              ) : (
+                `${selected.name} · ${selected.detail}.`
+              )}
             </p>
           </div>
         </div>

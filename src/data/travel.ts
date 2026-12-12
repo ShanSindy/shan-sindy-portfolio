@@ -9,7 +9,12 @@
  *    city was visited or named. Do not replace these with cities.
  */
 
-export type PlaceGroup = 'home' | 'united-states' | 'international'
+/** Home, heritage (family roots) or a place visited. Travel places are split by area for display. */
+export type PlaceGroup = 'home' | 'heritage' | 'united-states' | 'international'
+export type PlaceCategory = 'home' | 'heritage' | 'travel'
+
+export const categoryOf = (place: Pick<Place, 'group'>): PlaceCategory =>
+  place.group === 'home' ? 'home' : place.group === 'heritage' ? 'heritage' : 'travel'
 
 export interface Place {
   /** Stable slug, used as the element id and in tests. */
@@ -18,6 +23,8 @@ export interface Place {
   name: string
   /** Short secondary line: state, province or country. */
   detail: string
+  /** Shown in place of the usual caption when the place is selected. */
+  note?: string
   /** Decimal degrees, north positive. */
   lat: number
   /** Decimal degrees, east positive. */
@@ -29,11 +36,12 @@ export interface Place {
 
 export const groupLabels: Record<PlaceGroup, string> = {
   home: 'Home',
+  heritage: 'Heritage and family roots',
   'united-states': 'United States',
   international: 'International',
 }
 
-export const places: Place[] = [
+const entries: Place[] = [
   {
     id: 'nashville',
     name: 'Nashville',
@@ -93,24 +101,45 @@ export const places: Place[] = [
   },
   {
     // Zakho, in the Kurdistan Region of Iraq; displayed as the owner prefers.
+    // Where the owner's parents and family are from: a heritage place, not a trip.
     id: 'zaxo',
     name: 'Zaxo, Kurdistan',
     detail: 'Kurdistan Region, Iraq',
+    note: 'My heritage and family roots.',
     lat: 37.1443,
     lng: 42.6872,
-    group: 'international',
+    group: 'heritage',
     scope: 'city',
   },
 ]
+
+const order: PlaceGroup[] = ['home', 'heritage', 'united-states', 'international']
+/** Home first, then heritage, then places visited (United States, then international). */
+export const places: Place[] = order.flatMap((group) => entries.filter((place) => place.group === group))
 
 /** Every display name, for tests and accessible descriptions. */
 export const placeNames = places.map((place) => place.name)
 
 export const home = places.find((place) => place.group === 'home')!
 
-/** Grouped for display, in the order home, United States, international. */
-export function placesByGroup(list: readonly Place[] = places): { group: PlaceGroup; label: string; places: Place[] }[] {
-  return (['home', 'united-states', 'international'] as const)
-    .map((group) => ({ group, label: groupLabels[group], places: list.filter((place) => place.group === group) }))
-    .filter((entry) => entry.places.length > 0)
+/**
+ * Grouped for display: home, heritage, then travel destinations, which are
+ * split into the United States and international.
+ */
+export function placesByCategory(list: readonly Place[] = places) {
+  const pick = (group: PlaceGroup) => list.filter((place) => place.group === group)
+  return [
+    { category: 'home' as const, label: 'Home', sections: [{ label: null, places: pick('home') }] },
+    { category: 'heritage' as const, label: 'Heritage', sections: [{ label: null, places: pick('heritage') }] },
+    {
+      category: 'travel' as const,
+      label: 'Travel destinations',
+      sections: [
+        { label: groupLabels['united-states'], places: pick('united-states') },
+        { label: groupLabels.international, places: pick('international') },
+      ],
+    },
+  ]
+    .map((entry) => ({ ...entry, sections: entry.sections.filter((section) => section.places.length > 0) }))
+    .filter((entry) => entry.sections.length > 0)
 }

@@ -20,25 +20,41 @@ describe('Beyond the keyboard', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Beyond the keyboard.' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Nashville is home, but I also enjoy exploring different places, experiencing new cultures and seeing more of the world.',
+        'Nashville is home, Kurdistan is my heritage, and exploring the world is something I enjoy.',
       ),
     ).toBeInTheDocument()
   })
 
-  it('lists home first, then the United States, then international destinations', () => {
+  it('lists home, then heritage, then travel destinations split into the United States and international', () => {
     render(<Travel />)
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-    expect(headings).toEqual(['Home', 'United States', 'International'])
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Home', 'Heritage', 'Travel destinations'])
+    expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['United States', 'International'])
     const names = screen.getAllByRole('button', { pressed: undefined }).map((b) => b.textContent)
-    expect(names.join('|')).toMatch(/Nashville.*New York City.*Ohio.*Atlanta.*Toronto.*Niagara Falls.*Japan.*Dominican Republic.*Zaxo, Kurdistan/)
+    expect(names.join('|')).toMatch(/Nashville.*Zaxo, Kurdistan.*New York City.*Ohio.*Atlanta.*Toronto.*Niagara Falls.*Japan.*Dominican Republic/)
+  })
+
+  it('lists Zaxo, Kurdistan under heritage, not among travel destinations', () => {
+    render(<Travel />)
+    const travel = screen.getByRole('heading', { name: 'Travel destinations' }).parentElement!
+    const heritage = screen.getByRole('heading', { name: 'Heritage' }).parentElement!
+    expect(within(heritage).getByRole('button', { name: /Zaxo, Kurdistan/ })).toBeInTheDocument()
+    expect(within(travel).queryByText('Zaxo, Kurdistan')).not.toBeInTheDocument()
+  })
+
+  it('explains the three kinds of marker in a key that does not rely on colour', () => {
+    render(<Travel />)
+    const key = screen.getByRole('list', { name: 'Marker key' })
+    expect(within(key).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Home',
+      'Heritage and family roots',
+      'Places I have visited',
+    ])
   })
 
   it('keeps Nashville as home and out of the travel destinations', () => {
     render(<Travel />)
-    const us = screen.getByRole('heading', { name: 'United States' }).parentElement!
-    const international = screen.getByRole('heading', { name: 'International' }).parentElement!
-    expect(within(us).queryByText('Nashville')).not.toBeInTheDocument()
-    expect(within(international).queryByText('Nashville')).not.toBeInTheDocument()
+    const travel = screen.getByRole('heading', { name: 'Travel destinations' }).parentElement!
+    expect(within(travel).queryByText('Nashville')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Nashville/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Nashville is home.')).toBeInTheDocument()
   })
@@ -54,7 +70,9 @@ describe('Beyond the keyboard', () => {
     expect(screen.getByText(/the marker shows the approximate centre of the country, not a specific city/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Zaxo, Kurdistan/ }))
-    expect(screen.getByText('Zaxo, Kurdistan · Kurdistan Region, Iraq.')).toBeInTheDocument()
+    const caption = screen.getByText('My heritage and family roots.')
+    expect(caption).toHaveTextContent('Zaxo, Kurdistan')
+    expect(caption).toHaveTextContent(/^Zaxo, KurdistanMy heritage and family roots\.$/)
     await user.click(screen.getByRole('button', { name: /Ohio/ }))
     expect(screen.getByText(/approximate centre of the state, not a specific city/)).toBeInTheDocument()
   })
@@ -81,5 +99,6 @@ describe('Beyond the keyboard', () => {
     const section = screen.getByRole('region', { name: 'Beyond the keyboard.' })
     expect(section).not.toHaveTextContent(/\b\d+\s+(countries|places|destinations|cities)\b/i)
     expect(screen.getAllByRole('button', { hidden: true })).toHaveLength(places.length)
+    expect(section).not.toHaveTextContent(/born|citizen|relig|politic|parents|mother|father/i)
   })
 })

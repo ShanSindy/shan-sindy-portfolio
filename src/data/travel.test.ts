@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { home, placeNames, places, placesByGroup } from './travel'
+import { categoryOf, home, placeNames, places, placesByCategory } from './travel'
 
 describe('travel places', () => {
   it('lists exactly the confirmed destinations, with the preferred display names', () => {
     expect(places.map((place) => place.name)).toEqual([
       'Nashville',
+      'Zaxo, Kurdistan',
       'New York City',
       'Ohio',
       'Atlanta',
@@ -12,22 +13,32 @@ describe('travel places', () => {
       'Niagara Falls',
       'Japan',
       'Dominican Republic',
-      'Zaxo, Kurdistan',
     ])
   })
 
   it('has one home, which is Nashville and is not a travel destination', () => {
-    expect(places.filter((place) => place.group === 'home')).toEqual([home])
+    expect(places.filter((place) => categoryOf(place) === 'home')).toEqual([home])
     expect(home.name).toBe('Nashville')
-    const destinations = placesByGroup().filter((entry) => entry.group !== 'home').flatMap((entry) => entry.places)
-    expect(destinations).toHaveLength(places.length - 1)
-    expect(destinations.map((place) => place.id)).not.toContain('nashville')
+    const travel = places.filter((place) => categoryOf(place) === 'travel')
+    expect(travel.map((place) => place.id)).not.toContain('nashville')
   })
 
-  it('groups destinations as the owner described them', () => {
-    const byGroup = Object.fromEntries(placesByGroup().map((entry) => [entry.group, entry.places.map((place) => place.name)]))
-    expect(byGroup['united-states']).toEqual(['New York City', 'Ohio', 'Atlanta'])
-    expect(byGroup.international).toEqual(['Toronto', 'Niagara Falls', 'Japan', 'Dominican Republic', 'Zaxo, Kurdistan'])
+  it('treats Zaxo, Kurdistan as heritage and family roots, not as a trip', () => {
+    const heritage = places.filter((place) => categoryOf(place) === 'heritage')
+    expect(heritage).toHaveLength(1)
+    expect(heritage[0]).toMatchObject({ id: 'zaxo', name: 'Zaxo, Kurdistan', note: 'My heritage and family roots.' })
+    expect(places.filter((place) => categoryOf(place) === 'travel').map((place) => place.name)).not.toContain('Zaxo, Kurdistan')
+  })
+
+  it('keeps every confirmed travel destination, grouped as the owner described them', () => {
+    const travel = placesByCategory().find((entry) => entry.category === 'travel')!
+    const byArea = Object.fromEntries(travel.sections.map((section) => [section.label, section.places.map((place) => place.name)]))
+    expect(byArea['United States']).toEqual(['New York City', 'Ohio', 'Atlanta'])
+    expect(byArea.International).toEqual(['Toronto', 'Niagara Falls', 'Japan', 'Dominican Republic'])
+  })
+
+  it('orders the display home, heritage, then travel destinations', () => {
+    expect(placesByCategory().map((entry) => entry.label)).toEqual(['Home', 'Heritage', 'Travel destinations'])
   })
 
   it('has unique ids and valid coordinates', () => {
@@ -64,7 +75,8 @@ describe('travel places', () => {
 
   it('names no clubs or hobbies and no places beyond the list', () => {
     const text = JSON.stringify(places).toLowerCase()
-    for (const banned of ['madrid', 'chelsea', 'soccer', 'football', 'fitness', 'workout', 'columbus', 'tokyo', 'santo domingo']) {
+    // Nothing is claimed about birthplace, citizenship, religion, politics or other family details.
+    for (const banned of ['born', 'birth', 'citizen', 'relig', 'politic', 'mother', 'father', 'parents', 'madrid', 'chelsea', 'soccer', 'football', 'fitness', 'workout', 'columbus', 'tokyo', 'santo domingo']) {
       expect(text).not.toContain(banned)
     }
     expect(placeNames).toHaveLength(places.length)

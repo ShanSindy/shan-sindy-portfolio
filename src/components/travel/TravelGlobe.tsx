@@ -1,6 +1,7 @@
 import createGlobe, { type Globe } from 'cobe'
 import { useEffect, useRef, useState } from 'react'
-import type { Place } from '../../data/travel'
+import { categoryOf, type Place } from '../../data/travel'
+import { PlaceGlyph } from './PlaceGlyph'
 import { anglesFor, clamp, easeInOut, nearestAngle, project, RADIUS } from '../../lib/globe'
 import { useDocumentTheme } from './useDocumentTheme'
 
@@ -15,6 +16,7 @@ interface Look {
   mapBaseBrightness: number
   marker: Rgb
   home: Rgb
+  heritage: Rgb
 }
 
 /** Colours for each theme, matched to the site's accent (#086b66 light, #2de2d0 dark). */
@@ -27,7 +29,8 @@ const looks: Record<'light' | 'dark', Look> = {
     mapBrightness: 1.1,
     mapBaseBrightness: 0.04,
     marker: [0.03, 0.42, 0.4],
-    home: [0.85, 0.42, 0.05],
+    home: [0.11, 0.31, 0.85],
+    heritage: [0.78, 0.52, 0.02],
   },
   dark: {
     dark: 1,
@@ -37,7 +40,8 @@ const looks: Record<'light' | 'dark', Look> = {
     mapBrightness: 8,
     mapBaseBrightness: 0.02,
     marker: [0.18, 0.89, 0.82],
-    home: [1, 0.68, 0.2],
+    home: [0.5, 0.69, 1],
+    heritage: [1, 0.75, 0.15],
   },
 }
 
@@ -128,11 +132,11 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
           .filter((place) => project(place.lat, place.lng, phi, theta).visible)
           .map((place) => {
           const selected = place.id === state.selectedId
-          const home = place.group === 'home'
+          const category = categoryOf(place)
           return {
             location: [place.lat, place.lng] as [number, number],
-            size: (home ? 0.06 : 0.045) + (selected ? 0.02 : 0),
-            color: home ? look.home : look.marker,
+            size: (category === 'travel' ? 0.045 : 0.06) + (selected ? 0.02 : 0),
+            color: category === 'home' ? look.home : category === 'heritage' ? look.heritage : look.marker,
           }
         }),
       })
@@ -290,7 +294,8 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
       <div aria-hidden="true" className="absolute inset-0">
         {places.map((place) => {
           const selected = place.id === selectedId
-          const home = place.group === 'home'
+          const category = categoryOf(place)
+          const ring = category === 'home' ? 'border-place-home' : category === 'heritage' ? 'border-place-heritage' : 'border-accent'
           return (
             <button
               key={place.id}
@@ -301,23 +306,31 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
               type="button"
               tabIndex={-1}
               data-place={place.id}
+              data-category={category}
               onClick={() => {
                 if (drag.current.moved <= 4) onSelect(place.id)
               }}
               className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-1.5 opacity-0"
               style={{ left: '50%', top: '50%' }}
             >
+              {/* Home and heritage always show their shape (house, star); places visited show a ring when chosen. */}
               <span
-                className={`block h-4 w-4 rounded-full border-2 transition ${
-                  home ? 'border-[#e8892b]' : 'border-accent'
-                } ${selected ? 'scale-125 opacity-100' : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100'}`}
-              />
+                className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 bg-raised/80 transition ${ring} ${
+                  selected
+                    ? 'scale-110 opacity-100'
+                    : category === 'travel'
+                      ? 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100'
+                      : 'scale-90 opacity-95 group-hover:scale-100'
+                }`}
+              >
+                {category !== 'travel' && <PlaceGlyph place={place} className="h-3 w-3" />}
+              </span>
               <span
                 className={`pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-md border border-line bg-raised/95 px-2 py-1 text-xs font-medium whitespace-nowrap text-ink shadow-sm transition ${
                   selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                 }`}
               >
-                {home ? `${place.name} · home` : place.name}
+                {category === 'home' ? `${place.name} · home` : category === 'heritage' ? `${place.name} · heritage` : place.name}
               </span>
             </button>
           )
