@@ -163,7 +163,7 @@ test.describe('travel globe', () => {
     await expect(page.getByRole('list', { name: 'Marker key' })).toContainText('Family Roots')
   })
 
-  test('offers exactly the twelve configured places, in order', async ({ page }) => {
+  test('offers exactly the thirteen configured places, in order', async ({ page }) => {
     await openGlobe(page)
     const expected = [
       'Nashville',
@@ -171,6 +171,7 @@ test.describe('travel globe', () => {
       'New York City',
       'Newark',
       'Atlanta',
+      'Sugar Mountain',
       'Toronto',
       'Niagara Falls',
       'Osaka',
@@ -181,12 +182,13 @@ test.describe('travel globe', () => {
     ]
     const names = await page.locator('#beyond ul button[aria-pressed]').evaluateAll((els) => els.map((el) => el.querySelector('span:last-child > span')?.textContent))
     expect(names).toEqual(expected)
-    await expect(page.locator('#beyond [data-place]')).toHaveCount(12)
+    await expect(page.locator('#beyond [data-place]')).toHaveCount(13)
     await expect(page.locator('#beyond [data-place="ohio"], #beyond [data-place="japan"]')).toHaveCount(0)
   })
 
   for (const cluster of [
     { name: 'New York City and Newark', ids: ['new-york-city', 'newark'] },
+    { name: 'Nashville, Sugar Mountain and Atlanta', ids: ['nashville', 'sugar-mountain', 'atlanta'] },
     { name: 'Osaka, Kyoto and Nara', ids: ['osaka', 'kyoto', 'nara'] },
     { name: 'Toronto and Niagara Falls', ids: ['toronto', 'niagara-falls'] },
   ]) {
@@ -227,11 +229,12 @@ test.describe('travel globe', () => {
     await atlanta.focus()
     await page.keyboard.press('Enter')
     await expect(atlanta).toHaveAttribute('aria-pressed', 'true')
+    // Sugar Mountain follows Atlanta in the list.
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: /^Toronto/ })).toBeFocused()
+    await expect(page.getByRole('button', { name: /^Sugar Mountain/ })).toBeFocused()
     await page.keyboard.press('Space')
-    await expect(page.getByRole('button', { name: /^Toronto/ })).toHaveAttribute('aria-pressed', 'true')
-    await expect.poll(async () => (await markerPosition(page, 'toronto')).x).toBeCloseTo(0.5, 1)
+    await expect(page.getByRole('button', { name: /^Sugar Mountain/ })).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(async () => (await markerPosition(page, 'sugar-mountain')).x).toBeCloseTo(0.5, 1)
   })
 
   test('dragging turns the globe, and the globe leaves vertical touch scrolling to the page', async ({ page }) => {

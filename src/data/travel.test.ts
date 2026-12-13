@@ -9,6 +9,7 @@ describe('travel places', () => {
       'New York City',
       'Newark',
       'Atlanta',
+      'Sugar Mountain',
       'Toronto',
       'Niagara Falls',
       'Osaka',
@@ -43,7 +44,7 @@ describe('travel places', () => {
     const explored = placesByCategory().find((entry) => entry.category === 'explored')!
     expect(explored.label).toBe('Places I’ve Explored')
     const byArea = Object.fromEntries(explored.sections.map((section) => [section.label, section.places.map((place) => place.name)]))
-    expect(byArea['United States']).toEqual(['New York City', 'Newark', 'Atlanta'])
+    expect(byArea['United States']).toEqual(['New York City', 'Newark', 'Atlanta', 'Sugar Mountain'])
     expect(byArea.International).toEqual(['Toronto', 'Niagara Falls', 'Osaka', 'Kyoto', 'Nara', 'Tokyo', 'Dominican Republic'])
   })
 
@@ -71,6 +72,7 @@ describe('travel places', () => {
     near('new-york-city', 40.71, -74.0)
     near('newark', 40.74, -74.17) // Newark, New Jersey (not Newark, Delaware or Ohio)
     near('atlanta', 33.75, -84.39)
+    near('sugar-mountain', 36.13, -81.86) // Sugar Mountain, North Carolina
     near('toronto', 43.65, -79.38)
     near('niagara-falls', 43.09, -79.08)
     near('osaka', 34.69, 135.5)
