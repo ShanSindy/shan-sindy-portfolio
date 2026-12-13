@@ -186,6 +186,27 @@ test.describe('travel globe', () => {
     await expect(page.locator('#beyond [data-place="ohio"], #beyond [data-place="japan"]')).toHaveCount(0)
   })
 
+  test('destination subtitles and captions use consistent formatting', async ({ page }) => {
+    await openGlobe(page)
+    const subtitle = (name: string) =>
+      page.locator('#beyond ul button[aria-pressed]').filter({ hasText: name }).locator('.text-muted')
+    for (const [name, detail] of [
+      ['New York City', 'New York'],
+      ['Newark', 'New Jersey'],
+      ['Atlanta', 'Georgia'],
+      ['Sugar Mountain', 'North Carolina'],
+      ['Toronto', 'Canada'],
+      ['Kyoto', 'Japan'],
+    ]) {
+      await expect(subtitle(name)).toHaveText(detail)
+    }
+    await expect(page.locator('#beyond')).not.toContainText('North Carolina, United States')
+    await page.getByRole('button', { name: /^Sugar Mountain/ }).click()
+    await expect(page.getByText('Sugar Mountain · North Carolina.', { exact: true })).toBeVisible()
+    await expect(marker(page, 'sugar-mountain')).toContainText('Sugar Mountain')
+    await expect(marker(page, 'sugar-mountain')).not.toContainText('United States')
+  })
+
   for (const cluster of [
     { name: 'New York City and Newark', ids: ['new-york-city', 'newark'] },
     { name: 'Nashville, Sugar Mountain and Atlanta', ids: ['nashville', 'sugar-mountain', 'atlanta'] },

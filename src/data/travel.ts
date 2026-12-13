@@ -21,8 +21,13 @@ export interface Place {
   id: string
   /** Name as displayed, in the form the owner prefers. */
   name: string
-  /** Short secondary line: state, province or country. */
+  /**
+   * Short secondary line as displayed. The group heading already names the country for United
+   * States places, so they show the state only; international places show the country.
+   */
   detail: string
+  /** Full geographic metadata, kept for accessibility text and tests; not shown where a heading implies it. */
+  country: string
   /** Shown in place of the usual caption when the place is selected. */
   note?: string
   /** Decimal degrees, north positive. */
@@ -42,51 +47,55 @@ export const groupLabels: Record<PlaceGroup, string> = {
 }
 
 const entries: Place[] = [
-  { id: 'nashville', name: 'Nashville', detail: 'Tennessee, United States', lat: 36.1627, lng: -86.7816, group: 'home', scope: 'city' },
+  { id: 'nashville', name: 'Nashville', detail: 'Tennessee, United States', country: 'United States', lat: 36.1627, lng: -86.7816, group: 'home', scope: 'city' },
   {
     // Zakho, in the Kurdistan Region of Iraq; displayed as the owner prefers.
     // Where the owner's family comes from: family roots, not a trip.
     id: 'zaxo',
     name: 'Zaxo, Kurdistan',
     detail: 'Kurdistan Region, Iraq',
+    country: 'Iraq',
     note: 'Where my family comes from.',
     lat: 37.1443,
     lng: 42.6872,
     group: 'family-roots',
     scope: 'city',
   },
-  { id: 'new-york-city', name: 'New York City', detail: 'New York', lat: 40.7128, lng: -74.006, group: 'united-states', scope: 'city' },
-  { id: 'newark', name: 'Newark', detail: 'New Jersey', lat: 40.7357, lng: -74.1724, group: 'united-states', scope: 'city' },
-  { id: 'atlanta', name: 'Atlanta', detail: 'Georgia', lat: 33.749, lng: -84.388, group: 'united-states', scope: 'city' },
+  { id: 'new-york-city', name: 'New York City', detail: 'New York', country: 'United States', lat: 40.7128, lng: -74.006, group: 'united-states', scope: 'city' },
+  { id: 'newark', name: 'Newark', detail: 'New Jersey', country: 'United States', lat: 40.7357, lng: -74.1724, group: 'united-states', scope: 'city' },
+  { id: 'atlanta', name: 'Atlanta', detail: 'Georgia', country: 'United States', lat: 33.749, lng: -84.388, group: 'united-states', scope: 'city' },
   {
     // Sugar Mountain village, Avery County (Wikipedia / GeoNames reference point).
     id: 'sugar-mountain',
     name: 'Sugar Mountain',
-    detail: 'North Carolina, United States',
+    detail: 'North Carolina',
+    country: 'United States',
     lat: 36.1264,
     lng: -81.8647,
     group: 'united-states',
     scope: 'city',
   },
-  { id: 'toronto', name: 'Toronto', detail: 'Canada', lat: 43.6532, lng: -79.3832, group: 'international', scope: 'city' },
+  { id: 'toronto', name: 'Toronto', detail: 'Canada', country: 'Canada', lat: 43.6532, lng: -79.3832, group: 'international', scope: 'city' },
   {
     // Provisionally read as Niagara Falls (Ontario side).
     id: 'niagara-falls',
     name: 'Niagara Falls',
     detail: 'Canada',
+    country: 'Canada',
     lat: 43.0896,
     lng: -79.0849,
     group: 'international',
     scope: 'city',
   },
-  { id: 'osaka', name: 'Osaka', detail: 'Japan', lat: 34.6937, lng: 135.5023, group: 'international', scope: 'city' },
-  { id: 'kyoto', name: 'Kyoto', detail: 'Japan', lat: 35.0116, lng: 135.7681, group: 'international', scope: 'city' },
-  { id: 'nara', name: 'Nara', detail: 'Japan', lat: 34.6851, lng: 135.8049, group: 'international', scope: 'city' },
-  { id: 'tokyo', name: 'Tokyo', detail: 'Japan', lat: 35.6762, lng: 139.6503, group: 'international', scope: 'city' },
+  { id: 'osaka', name: 'Osaka', detail: 'Japan', country: 'Japan', lat: 34.6937, lng: 135.5023, group: 'international', scope: 'city' },
+  { id: 'kyoto', name: 'Kyoto', detail: 'Japan', country: 'Japan', lat: 35.0116, lng: 135.7681, group: 'international', scope: 'city' },
+  { id: 'nara', name: 'Nara', detail: 'Japan', country: 'Japan', lat: 34.6851, lng: 135.8049, group: 'international', scope: 'city' },
+  { id: 'tokyo', name: 'Tokyo', detail: 'Japan', country: 'Japan', lat: 35.6762, lng: 139.6503, group: 'international', scope: 'city' },
   {
     id: 'dominican-republic',
     name: 'Dominican Republic',
     detail: 'Country',
+    country: 'Dominican Republic',
     lat: 18.7357,
     lng: -70.1627,
     group: 'international',
