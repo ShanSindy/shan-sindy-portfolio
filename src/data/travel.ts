@@ -58,6 +58,16 @@ const entries: Place[] = [
   { id: 'new-york-city', name: 'New York City', detail: 'New York', lat: 40.7128, lng: -74.006, group: 'united-states', scope: 'city' },
   { id: 'newark', name: 'Newark', detail: 'New Jersey', lat: 40.7357, lng: -74.1724, group: 'united-states', scope: 'city' },
   { id: 'atlanta', name: 'Atlanta', detail: 'Georgia', lat: 33.749, lng: -84.388, group: 'united-states', scope: 'city' },
+  {
+    // Sugar Mountain village, Avery County (Wikipedia / GeoNames reference point).
+    id: 'sugar-mountain',
+    name: 'Sugar Mountain',
+    detail: 'North Carolina, United States',
+    lat: 36.1264,
+    lng: -81.8647,
+    group: 'united-states',
+    scope: 'city',
+  },
   { id: 'toronto', name: 'Toronto', detail: 'Canada', lat: 43.6532, lng: -79.3832, group: 'international', scope: 'city' },
   {
     // Provisionally read as Niagara Falls (Ontario side).
