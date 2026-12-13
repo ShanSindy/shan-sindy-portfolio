@@ -75,6 +75,17 @@ const entries: Place[] = [
     group: 'united-states',
     scope: 'city',
   },
+  {
+    // Gatlinburg city (Wikipedia / GeoNames reference point).
+    id: 'gatlinburg',
+    name: 'Gatlinburg',
+    detail: 'Tennessee',
+    country: 'United States',
+    lat: 35.7144,
+    lng: -83.5247,
+    group: 'united-states',
+    scope: 'city',
+  },
   { id: 'toronto', name: 'Toronto', detail: 'Canada', country: 'Canada', lat: 43.6532, lng: -79.3832, group: 'international', scope: 'city' },
   {
     // Provisionally read as Niagara Falls (Ontario side).

@@ -171,7 +171,7 @@ test.describe('zoom controls', () => {
   test('close cities stay individually selectable on the globe at maximum zoom', async ({ page }) => {
     await openGlobe(page)
     for (let i = 0; i < 3; i++) await button(page, 'Zoom in').click()
-    for (const ids of [['new-york-city', 'newark'], ['osaka', 'kyoto', 'nara'], ['nashville', 'sugar-mountain', 'atlanta']]) {
+    for (const ids of [['new-york-city', 'newark'], ['osaka', 'kyoto', 'nara'], ['nashville', 'sugar-mountain', 'atlanta'], ['nashville', 'gatlinburg', 'sugar-mountain']]) {
       await page.getByRole('button', { name: new RegExp(`^${places.find((p) => p.id === ids[0])!.name}`) }).click()
       for (const id of ids) {
         for (const other of ids.filter((x) => x !== id)) expect(await gap(page, id, other)).toBeGreaterThanOrEqual(18)

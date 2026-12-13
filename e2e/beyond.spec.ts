@@ -163,7 +163,7 @@ test.describe('travel globe', () => {
     await expect(page.getByRole('list', { name: 'Marker key' })).toContainText('Family Roots')
   })
 
-  test('offers exactly the thirteen configured places, in order', async ({ page }) => {
+  test('offers exactly the fourteen configured places, in order', async ({ page }) => {
     await openGlobe(page)
     const expected = [
       'Nashville',
@@ -172,6 +172,7 @@ test.describe('travel globe', () => {
       'Newark',
       'Atlanta',
       'Sugar Mountain',
+      'Gatlinburg',
       'Toronto',
       'Niagara Falls',
       'Osaka',
@@ -182,7 +183,7 @@ test.describe('travel globe', () => {
     ]
     const names = await page.locator('#beyond ul button[aria-pressed]').evaluateAll((els) => els.map((el) => el.querySelector('span:last-child > span')?.textContent))
     expect(names).toEqual(expected)
-    await expect(page.locator('#beyond [data-place]')).toHaveCount(13)
+    await expect(page.locator('#beyond [data-place]')).toHaveCount(14)
     await expect(page.locator('#beyond [data-place="ohio"], #beyond [data-place="japan"]')).toHaveCount(0)
   })
 
@@ -195,6 +196,7 @@ test.describe('travel globe', () => {
       ['Newark', 'New Jersey'],
       ['Atlanta', 'Georgia'],
       ['Sugar Mountain', 'North Carolina'],
+      ['Gatlinburg', 'Tennessee'],
       ['Toronto', 'Canada'],
       ['Kyoto', 'Japan'],
     ]) {
@@ -205,11 +207,15 @@ test.describe('travel globe', () => {
     await expect(page.getByText('Sugar Mountain · North Carolina.', { exact: true })).toBeVisible()
     await expect(marker(page, 'sugar-mountain')).toContainText('Sugar Mountain')
     await expect(marker(page, 'sugar-mountain')).not.toContainText('United States')
+    await page.getByRole('button', { name: /^Gatlinburg/ }).click()
+    await expect(page.getByText('Gatlinburg · Tennessee.', { exact: true })).toBeVisible()
+    await expect(marker(page, 'gatlinburg')).not.toContainText('United States')
   })
 
   for (const cluster of [
     { name: 'New York City and Newark', ids: ['new-york-city', 'newark'] },
     { name: 'Nashville, Sugar Mountain and Atlanta', ids: ['nashville', 'sugar-mountain', 'atlanta'] },
+    { name: 'Nashville, Gatlinburg and Sugar Mountain', ids: ['nashville', 'gatlinburg', 'sugar-mountain'] },
     { name: 'Osaka, Kyoto and Nara', ids: ['osaka', 'kyoto', 'nara'] },
     { name: 'Toronto and Niagara Falls', ids: ['toronto', 'niagara-falls'] },
   ]) {

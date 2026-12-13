@@ -30,7 +30,7 @@ describe('Beyond the keyboard', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Home', 'Family Roots', 'Places I’ve Explored'])
     expect(screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['United States', 'International'])
     const names = screen.getAllByRole('button', { pressed: undefined }).map((b) => b.textContent)
-    expect(names.join('|')).toMatch(/Nashville.*Zaxo, Kurdistan.*New York City.*Newark.*Atlanta.*Sugar Mountain.*Toronto.*Niagara Falls.*Osaka.*Kyoto.*Nara.*Tokyo.*Dominican Republic/)
+    expect(names.join('|')).toMatch(/Nashville.*Zaxo, Kurdistan.*New York City.*Newark.*Atlanta.*Sugar Mountain.*Gatlinburg.*Toronto.*Niagara Falls.*Osaka.*Kyoto.*Nara.*Tokyo.*Dominican Republic/)
   })
 
   it('lists Zaxo, Kurdistan under Family Roots, not among the places explored', () => {
