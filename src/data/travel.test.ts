@@ -101,4 +101,40 @@ describe('travel places', () => {
     }
     expect(placeNames).toHaveLength(places.length)
   })
+
+  describe('destination formatting', () => {
+    const explored = () => placesByCategory().find((entry) => entry.category === 'explored')!
+    const section = (label: string) => explored().sections.find((entry) => entry.label === label)!.places
+
+    it('shows United States places by state only, since the heading already names the country', () => {
+      expect(section('United States').map((place) => [place.name, place.detail])).toEqual([
+        ['New York City', 'New York'],
+        ['Newark', 'New Jersey'],
+        ['Atlanta', 'Georgia'],
+        ['Sugar Mountain', 'North Carolina'],
+      ])
+      for (const place of section('United States')) expect(place.detail).not.toMatch(/united states|usa|u\.s\./i)
+    })
+
+    it('shows international places by country, with no state or region prefix', () => {
+      for (const place of section('International')) {
+        expect(place.detail, place.name).not.toContain(',')
+        expect(place.detail === place.country || place.detail === 'Country', place.name).toBe(true)
+      }
+    })
+
+    it('keeps the full country as metadata and shows details without stray punctuation or spacing', () => {
+      for (const place of places) {
+        expect(place.country, place.name).toBeTruthy()
+        expect(place.detail, place.name).toBe(place.detail.trim())
+        expect(place.detail, place.name).not.toMatch(/[.,;:]$|\s{2,}/)
+        expect(place.name, place.name).toBe(place.name.trim())
+      }
+      expect(places.filter((place) => place.group === 'united-states').every((place) => place.country === 'United States')).toBe(true)
+    })
+
+    it('does not repeat a place name in its own detail', () => {
+      for (const place of places) expect(place.detail.toLowerCase(), place.name).not.toBe(place.name.toLowerCase())
+    })
+  })
 })

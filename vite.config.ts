@@ -21,7 +21,7 @@ export default defineConfig({
         test: {
           name: 'lib',
           environment: 'node',
-          include: ['src/lib/**/*.test.ts'],
+          include: ['src/{lib,data}/**/*.test.ts'],
           setupFiles: ['src/test/setup.ts'],
         },
       },
