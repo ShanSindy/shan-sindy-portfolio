@@ -161,9 +161,6 @@ the light theme needs no per-component overrides.
 - `MotionConfig reducedMotion="user"` and a CSS media query turn off movement,
   the orbiting ring and the pulsing glows when the visitor's OS asks for
   reduced motion. Content still appears.
-- The dashboard preview is a drawing, not a screenshot, and is labelled as
-  illustrative. Screen readers get its caption; the case study states the same
-  facts in text.
 
 ## Deploying to Vercel
 
