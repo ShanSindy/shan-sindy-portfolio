@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { injectSiteMeta, resolveSiteUrl } from './src/lib/siteMeta.js'
 
-// Adds canonical and og:url when SITE_URL or Vercel's production URL is set.
+// Adds canonical, og:url and og:image when SITE_URL or Vercel's production URL is set.
 const siteMeta = (): Plugin => ({
   name: 'site-meta',
   apply: 'build',

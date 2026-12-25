@@ -37,6 +37,13 @@ describe('injectSiteMeta', () => {
     expect(out).toContain('href="https://example.com/projects/medibridge/"')
   })
 
+  it('adds the preview image as an absolute address and asks for a large card', () => {
+    const page = html.replace('</head>', '<meta name="twitter:card" content="summary" /></head>')
+    const out = injectSiteMeta(page, 'https://example.com', '/projects/medibridge/index.html')
+    expect(out).toContain('<meta property="og:image" content="https://example.com/og-image.jpg" />')
+    expect(out).toContain('<meta name="twitter:card" content="summary_large_image" />')
+  })
+
   it('does not duplicate an existing canonical link', () => {
     const has = html.replace('</head>', '<link rel="canonical" href="https://a.b/" /></head>')
     expect(injectSiteMeta(has, 'https://example.com', '/index.html')).toBe(has)
