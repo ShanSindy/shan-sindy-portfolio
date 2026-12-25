@@ -17,7 +17,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     category: 'Software development',
-    skills: ['React', 'FastAPI', 'REST APIs', 'Application testing'],
+    skills: ['React', 'FastAPI', 'REST APIs'],
     context: 'The PharmaCortex, Music City Jersey and MediBridge applications.',
   },
   {

@@ -109,11 +109,19 @@ const pcOverview = shot(
   'Overview of current alerts. Medications and locations are synthetic.',
 )
 
+const pcForecast = shot(
+  pcForecast1440,
+  pcForecast800,
+  'PharmaCortex demand chart with a seven-day forecast, its 80% interval and stated limitations',
+  'Demand history, forecast, interval and the stated limits of the evidence.',
+  [1440, 1114],
+)
+
 export const projects: Project[] = [
   {
     slug: 'pharmacortex',
     name: 'PharmaCortex',
-    area: 'Healthcare operations and forecasting',
+    area: 'Demand forecasting and decision support',
     accent: 'pharmacortex',
     summary:
       'A prototype for pharmacy inventory decisions on synthetic data. It forecasts demand, estimates stockout and expiry risk, and proposes replenishment that a person must accept or reject.',
@@ -125,7 +133,7 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript'],
     repoUrl: 'https://github.com/ShanSindy/pharmacortex',
-    cover: pcOverview,
+    cover: pcForecast,
     study: {
       overview:
         'PharmaCortex is a local, single-machine prototype for pharmacy inventory operations. It uses synthetic data only, gives advice only, and is not a medical device.',
@@ -168,14 +176,8 @@ export const projects: Project[] = [
         },
       ],
       screenshots: [
+        pcForecast,
         pcOverview,
-        shot(
-          pcForecast1440,
-          pcForecast800,
-          'PharmaCortex demand chart with a seven-day forecast, its 80% interval and stated limitations',
-          'Demand history, forecast, interval and the stated limits of the evidence.',
-          [1440, 1114],
-        ),
         shot(
           pcRisks1440,
           pcRisks800,
@@ -187,12 +189,12 @@ export const projects: Project[] = [
       verification: [
         'At commit ab296eb8 (24 December 2026) all five CI jobs passed, on Linux, Windows and macOS.',
         'The Linux backend job ran 1,158 tests (3 skipped) against real PostgreSQL, with 94% line coverage. There were also 79 frontend unit tests and 20 Playwright and axe browser tests.',
-        'On held-out synthetic data the seven-day forecast error (WAPE) was 0.138.',
+        'On held-out synthetic data the seven-day forecast error (WAPE) was 0.138, meaning total absolute error was about 14% of demand.',
         'These are the author’s own checks, not an independent or clinical review.',
       ],
       limitations: [
         'Synthetic data only. Real-world performance is unverified, and no clinical validation or regulatory compliance is claimed.',
-        'Stockout alerts have low precision when stockouts are rare, and intervals under-cover some categories.',
+        'On the test window, about 1 in 4–5 stockout alerts preceded a real stockout, and intervals under-cover some categories.',
         'The assistant is experimental. With the measured local model, 69.1% to 77.5% of synthetic development cases were answered correctly, which is too low to be a default feature.',
         'Single machine, loopback only: no TLS and no production deployment.',
       ],
@@ -204,7 +206,7 @@ export const projects: Project[] = [
     area: 'Business systems and financial integrity',
     accent: 'music-city-jersey',
     summary:
-      'A private business-management application for a jersey resale business, covering inventory, orders, sales and finances. The code is not public, so this page describes the engineering.',
+      'A private business-management application for a jersey resale business, covering inventory, orders, sales and finances. The code is private; the case study describes the engineering.',
     highlights: [
       'Inventory, sales, preorders and supplier orders',
       'Money held as whole cents; repeated submissions applied only once',
@@ -218,7 +220,7 @@ export const projects: Project[] = [
       problem:
         'A small business that tracks stock and money in spreadsheets can sell the same item twice, record a payment twice or lose track of what an item cost. The records need to stay correct when two people work at once or a request is retried.',
       capabilities: [
-        'Track a jersey catalogue and stock that is on hand, reserved, incoming or damaged.',
+        'Track a jersey catalog and stock that is on hand, reserved, incoming or damaged.',
         'Record sales, partial payments, refunds and returns.',
         'Manage preorders and supplier orders, including partial receipts.',
         'Generate supplier spreadsheets with embedded pictures and without customer data.',
@@ -233,7 +235,7 @@ export const projects: Project[] = [
       ],
       architecture: [
         { title: 'Web application', body: 'A responsive React client for desktop and phone.' },
-        { title: 'API', body: 'Validates every request, checks the signed-in partner’s permissions and serves uploads only to authorised users.' },
+        { title: 'API', body: 'Validates every request, checks the signed-in partner’s permissions and serves uploads only to authorized users.' },
         { title: 'PostgreSQL', body: 'Holds the authoritative records, with constraints and row-level security under a limited database role.' },
         { title: 'Encrypted backups', body: 'Scheduled backups are encrypted, and a restore is verified by a drill.' },
       ],
@@ -248,7 +250,7 @@ export const projects: Project[] = [
         },
         {
           title: 'Never use floating point for money',
-          body: 'Amounts are whole cents, and finalised records are corrected with refunds, returns and adjustments instead of edits.',
+          body: 'Amounts are whole cents, and finalized records are corrected with refunds, returns and adjustments instead of edits.',
         },
       ],
       screenshots: [],
@@ -268,15 +270,15 @@ export const projects: Project[] = [
   {
     slug: 'medibridge',
     name: 'MediBridge',
-    area: 'Healthcare software engineering',
+    area: 'Healthcare interoperability',
     accent: 'medibridge',
     summary:
       'A personal project that models how healthcare systems exchange patient information, using synthetic data only. It accepts HL7 v2 registration messages, manages patients, providers and appointments, and serves records as FHIR R4.',
     highlights: [
-      'Patient, provider and appointment management',
-      'HL7 v2 intake and FHIR R4 resources',
-      'Role-based access control',
-      'Runs locally with Docker Compose',
+      'HL7 v2 ADT intake with duplicate detection',
+      'FHIR R4 read and search API',
+      'Overlapping appointments blocked by a database constraint',
+      'Four roles, each with its own permissions',
     ],
     stack: ['Python', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript'],
     repoUrl: 'https://github.com/ShanSindy/medibridge-healthcare-platform',
@@ -321,7 +323,7 @@ export const projects: Project[] = [
         },
         {
           title: 'Make message intake safe to retry',
-          body: 'Interfaces resend messages. MediBridge records the sending application, facility and control ID, and recognises a message it has already processed.',
+          body: 'Interfaces resend messages. MediBridge records the sending application, facility and control ID, and recognizes a message it has already processed.',
         },
         {
           title: 'Keep permissions in one place',
@@ -367,7 +369,7 @@ export const projects: Project[] = [
       'A personal retail and logistics data project that turns synthetic operational files into checked analytical tables and business dashboards. Bad rows are quarantined, and totals are reconciled against the source files.',
     highlights: [
       'Batch and incremental loading without duplicates',
-      'Data validation and quarantine',
+      'About 1.08 million rows loaded; all 1,199 injected defects rejected',
       'dbt dimensional model with data tests',
       'Airflow pipeline and five Superset dashboards',
     ],

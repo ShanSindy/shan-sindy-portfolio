@@ -373,7 +373,7 @@ export default function TravelGlobe({ places, selectedId, onSelect, autoRotate, 
     <div
       ref={wrapRef}
       data-zoom={zoom.toFixed(2)}
-      className={`relative mx-auto aspect-square w-full max-w-[42rem] cursor-grab touch-pan-y select-none active:cursor-grabbing ${
+      className={`relative isolate mx-auto aspect-square w-full max-w-[42rem] cursor-grab touch-pan-y select-none active:cursor-grabbing ${
         zoom > 1.15 ? 'overflow-hidden rounded-[2rem] border border-line' : ''
       }`}
       onPointerDown={onPointerDown}

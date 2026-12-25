@@ -44,6 +44,7 @@ function Figure({ shot, eager = false }: { shot: Screenshot; eager?: boolean }) 
           decoding="async"
           className="h-auto w-full"
         />
+        <span className="block px-3 py-2 text-sm text-accent sm:hidden">Open full size</span>
       </a>
       <figcaption className="mt-2 text-sm text-muted">{shot.caption}</figcaption>
     </figure>
@@ -82,7 +83,7 @@ export function CaseStudyPage({ slug }: { slug: Project['slug'] }) {
         </header>
 
         <div className="pb-10">
-          {first ? <Figure shot={first} eager /> : <ArchitectureDiagram name={project.name} steps={study.architecture} />}
+          {first ? <Figure shot={first} eager /> : <ArchitectureDiagram name={project.name} steps={study.architecture} row />}
         </div>
 
         <Block id="problem" title="The problem">
