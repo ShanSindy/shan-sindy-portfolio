@@ -30,7 +30,7 @@ export const profile = {
     heading: 'A little about me',
     paragraphs: [
       'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.',
-      'My interests span software development, data engineering and healthcare technology. With a background in both computer science and healthcare, I’m particularly interested in how technology can improve the way people work and how organizations use information.',
+      'My interests span software development, data engineering, applied AI and healthcare technology. With a background in both computer science and healthcare, I’m particularly interested in how technology can improve the way people work and how organizations use information.',
       'I’m continuing to develop my technical skills through hands-on projects, exploring new technologies and building practical solutions to real-world problems.',
     ],
   },
@@ -53,5 +53,5 @@ export const profile = {
   },
 
   disclaimer:
-    'MediBridge and DataFlowFoundry are independent personal projects that use synthetic data. They are not affiliated with or endorsed by any employer or software vendor named on this site.',
+    'PharmaCortex, Music City Jersey, MediBridge and DataFlowFoundry are independent personal projects, shown with synthetic data only. They are not affiliated with or endorsed by any employer or software vendor named on this site.',
 } as const

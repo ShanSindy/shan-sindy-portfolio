@@ -17,7 +17,10 @@ export default defineConfig({
   // One HTML page per case study, so each has its own address and metadata.
   build: {
     rollupOptions: {
-      input: ['index.html', 'projects/medibridge/index.html', 'projects/dataflowfoundry/index.html'],
+      input: [
+        'index.html',
+        ...['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'].map((s) => `projects/${s}/index.html`),
+      ],
     },
   },
   // Tests (Vitest), in two projects: the data and calculation modules run in

@@ -5,7 +5,10 @@ import { expect, test } from './fixtures'
  * h1, and no failed requests. Browser emulation, not real devices.
  */
 
-const pages = ['/', '/projects/medibridge/', '/projects/dataflowfoundry/']
+const pages = [
+  '/',
+  ...['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'].map((s) => `/projects/${s}/`),
+]
 const widths = [
   { width: 360, height: 740 },
   { width: 768, height: 1024 },

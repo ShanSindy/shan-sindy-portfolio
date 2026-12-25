@@ -24,6 +24,8 @@
   --glow-soft: rgb(10 122 116 / 0.1);
   --grid: rgb(6 70 72 / 0.06);
   /* Per-project accents, used only on that project's labels and rules. */
+  --pharmacortex: #6d28d9;
+  --music-city-jersey: #92400e;
   --medibridge: #1d4ed8;
   --dataflowfoundry: #086b66;
   /* Travel globe: blue for home, gold for family roots (teal accent for places explored). */
@@ -46,6 +48,8 @@
   --glow: rgb(45 226 208 / 0.4);
   --glow-soft: rgb(45 226 208 / 0.09);
   --grid: rgb(94 234 212 / 0.05);
+  --pharmacortex: #c4b5fd;
+  --music-city-jersey: #fbbf24;
   --medibridge: #8ab4ff;
   --dataflowfoundry: #2de2d0;
   --place-home: #7fb0ff;
@@ -68,6 +72,8 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-code: var(--code);
+  --color-pharmacortex: var(--pharmacortex);
+  --color-music-city-jersey: var(--music-city-jersey);
   --color-medibridge: var(--medibridge);
   --color-dataflowfoundry: var(--dataflowfoundry);
   --color-place-home: var(--place-home);

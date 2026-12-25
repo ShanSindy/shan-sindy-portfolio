@@ -5,6 +5,7 @@ import { PageShell } from '../layout/PageShell'
 import { accentText } from '../ui/accent'
 import { ButtonLink } from '../ui/ButtonLink'
 import { GitHubIcon } from '../ui/GitHubIcon'
+import { ArchitectureDiagram } from './ArchitectureDiagram'
 
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -51,7 +52,7 @@ function Figure({ shot, eager = false }: { shot: Screenshot; eager?: boolean }) 
 
 export function CaseStudyPage({ slug }: { slug: Project['slug'] }) {
   const project = projects.find((p) => p.slug === slug)!
-  const other = projects.find((p) => p.slug !== slug)!
+  const next = projects[(projects.indexOf(project) + 1) % projects.length]
   const { study } = project
   const [first, ...rest] = study.screenshots
 
@@ -70,14 +71,18 @@ export function CaseStudyPage({ slug }: { slug: Project['slug'] }) {
           </h1>
           <p className="mt-4 max-w-[65ch] text-lg text-pretty text-muted">{study.overview}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href={project.repoUrl} external leadingIcon={GitHubIcon} trailingIcon={ArrowUpRight}>
-              View the code
-            </ButtonLink>
+            {project.repoUrl ? (
+              <ButtonLink href={project.repoUrl} external leadingIcon={GitHubIcon} trailingIcon={ArrowUpRight}>
+                View the code
+              </ButtonLink>
+            ) : (
+              <p className="text-sm text-muted">Private repository</p>
+            )}
           </div>
         </header>
 
         <div className="pb-10">
-          <Figure shot={first} eager />
+          {first ? <Figure shot={first} eager /> : <ArchitectureDiagram name={project.name} steps={study.architecture} />}
         </div>
 
         <Block id="problem" title="The problem">
@@ -126,13 +131,15 @@ export function CaseStudyPage({ slug }: { slug: Project['slug'] }) {
           </div>
         </Block>
 
-        <Block id="screens" title="More screens">
-          <div className="space-y-8">
-            {rest.map((shot) => (
-              <Figure key={shot.src} shot={shot} />
-            ))}
-          </div>
-        </Block>
+        {rest.length > 0 && (
+          <Block id="screens" title="More screens">
+            <div className="space-y-8">
+              {rest.map((shot) => (
+                <Figure key={shot.src} shot={shot} />
+              ))}
+            </div>
+          </Block>
+        )}
 
         <Block id="verification" title="How it was checked">
           <Bullets items={study.verification} />
@@ -146,8 +153,8 @@ export function CaseStudyPage({ slug }: { slug: Project['slug'] }) {
           <ButtonLink href="/#contact" variant="secondary">
             Get in touch
           </ButtonLink>
-          <ButtonLink href={casePath(other.slug)} variant="secondary" trailingIcon={ArrowRight}>
-            Next: {other.name}
+          <ButtonLink href={casePath(next.slug)} variant="secondary" trailingIcon={ArrowRight}>
+            Next: {next.name}
           </ButtonLink>
         </nav>
       </article>

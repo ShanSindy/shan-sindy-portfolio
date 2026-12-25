@@ -3,9 +3,9 @@
  * from this list, so a new finished project is one more entry (plus an HTML
  * page under projects/<slug>/ and its line in vite.config.ts).
  *
- * Every claim is taken from the project's public repository and its own
- * documentation. Screenshots were captured from the running local demos,
- * which use synthetic data. If a project changes, update this file.
+ * Every claim is taken from the project's repository and its own
+ * documentation. Screenshots show synthetic data only. A private project has
+ * no repository link and no screenshots. If a project changes, update this file.
  */
 import dffAirflow1440 from '../assets/images/projects/dataflowfoundry-airflow-1440.webp'
 import dffAirflow800 from '../assets/images/projects/dataflowfoundry-airflow-800.webp'
@@ -19,6 +19,12 @@ import mbDashboard1440 from '../assets/images/projects/medibridge-dashboard-1440
 import mbDashboard800 from '../assets/images/projects/medibridge-dashboard-800.webp'
 import mbFhir1440 from '../assets/images/projects/medibridge-fhir-1440.webp'
 import mbFhir800 from '../assets/images/projects/medibridge-fhir-800.webp'
+import pcForecast1440 from '../assets/images/projects/pharmacortex-forecast-1440.webp'
+import pcForecast800 from '../assets/images/projects/pharmacortex-forecast-800.webp'
+import pcOverview1440 from '../assets/images/projects/pharmacortex-overview-1440.webp'
+import pcOverview800 from '../assets/images/projects/pharmacortex-overview-800.webp'
+import pcRisks1440 from '../assets/images/projects/pharmacortex-risks-1440.webp'
+import pcRisks800 from '../assets/images/projects/pharmacortex-risks-800.webp'
 
 export interface Screenshot {
   src: string
@@ -36,18 +42,20 @@ export interface Titled {
 }
 
 export interface Project {
-  slug: 'medibridge' | 'dataflowfoundry'
+  slug: 'pharmacortex' | 'music-city-jersey' | 'medibridge' | 'dataflowfoundry'
   name: string
   area: string
   /** Picks the project's accent colour (see index.css). */
-  accent: 'medibridge' | 'dataflowfoundry'
+  accent: Project['slug']
   summary: string
   /** Short points for the homepage. */
   highlights: string[]
   /** Short technology list for the homepage. */
   stack: string[]
-  repoUrl: string
-  cover: Screenshot
+  /** Absent for a private repository; the page then says so. */
+  repoUrl?: string
+  /** Absent when there is no publishable screenshot; a diagram is shown. */
+  cover?: Screenshot
   study: {
     overview: string
     problem: string
@@ -94,7 +102,168 @@ const dffOverview = shot(
   [1425, 832],
 )
 
+const pcOverview = shot(
+  pcOverview1440,
+  pcOverview800,
+  'PharmaCortex overview listing stockout, expiry and anomaly alerts for synthetic medications',
+  'Overview of current alerts. Medications and locations are synthetic.',
+)
+
 export const projects: Project[] = [
+  {
+    slug: 'pharmacortex',
+    name: 'PharmaCortex',
+    area: 'Healthcare operations and forecasting',
+    accent: 'pharmacortex',
+    summary:
+      'A prototype for pharmacy inventory decisions on synthetic data. It forecasts demand, estimates stockout and expiry risk, and proposes replenishment that a person must accept or reject.',
+    highlights: [
+      'Demand forecasts with 80% intervals',
+      'Stockout, expiry and anomaly detection',
+      'Advisory recommendations with an audit log',
+      'Optional local-model assistant, experimental and off by default',
+    ],
+    stack: ['Python', 'FastAPI', 'PostgreSQL', 'React', 'TypeScript'],
+    repoUrl: 'https://github.com/ShanSindy/pharmacortex',
+    cover: pcOverview,
+    study: {
+      overview:
+        'PharmaCortex is a local, single-machine prototype for pharmacy inventory operations. It uses synthetic data only, gives advice only, and is not a medical device.',
+      problem:
+        'A pharmacy has to hold enough of each medication without letting stock expire, often with demand that is small and irregular. The goal is to show the risk, how uncertain it is, and leave the decision to a person.',
+      capabilities: [
+        'Forecast demand per medication and location, with a prediction interval.',
+        'Estimate the probability of a stockout within seven days by simulation, and flag lots likely to expire.',
+        'Detect unusual demand.',
+        'Propose replenishment quantities with a structured explanation; an analyst accepts or rejects each one with a note.',
+        'Sign in with viewer, analyst and admin roles, with an append-only audit log.',
+        'Compare forecasting models in a registry with a promotion gate.',
+        'Optionally ask a local language model questions, using read-only tools.',
+      ],
+      technology: [
+        { group: 'Backend', items: 'Python, FastAPI, SQLAlchemy, Alembic' },
+        { group: 'Data', items: 'PostgreSQL' },
+        { group: 'Frontend', items: 'React, TypeScript' },
+        { group: 'AI (optional)', items: 'Local models through Ollama, loopback only' },
+        { group: 'Quality and delivery', items: 'pytest, Ruff, Playwright, axe, GitHub Actions' },
+      ],
+      architecture: [
+        { title: 'Synthetic data', body: 'A seeded generator, with ground truth kept apart from what the application observes.' },
+        { title: 'Forecast and risk', body: 'Per-category forecasting, then stockout, expiry and anomaly calculations on one read-only snapshot.' },
+        { title: 'API and database', body: 'FastAPI and PostgreSQL handle sign-in, roles, the review workflow and the audit log.' },
+        { title: 'Person decides', body: 'The React app shows each figure with its evidence. Nothing is ordered automatically.' },
+      ],
+      decisions: [
+        {
+          title: 'Keep the numbers deterministic',
+          body: 'Figures come from the forecasting and risk code. The language model can only read them through validated tools, and a number it states is checked against the tool results; otherwise a labelled fallback is shown.',
+        },
+        {
+          title: 'Do not let two reviewers overwrite each other',
+          body: 'A second decision on the same recommendation is reported as a conflict, and every action is audited.',
+        },
+        {
+          title: 'Keep the evidence with the recommendation',
+          body: 'The explanation and data-readiness inputs are stored when a recommendation is created, and are not recomputed with newer data.',
+        },
+      ],
+      screenshots: [
+        pcOverview,
+        shot(
+          pcForecast1440,
+          pcForecast800,
+          'PharmaCortex demand chart with a seven-day forecast, its 80% interval and stated limitations',
+          'Demand history, forecast, interval and the stated limits of the evidence.',
+          [1440, 1114],
+        ),
+        shot(
+          pcRisks1440,
+          pcRisks800,
+          'PharmaCortex table of seven-day stockout probabilities with alerts above the threshold',
+          'Stockout risk, with the alert threshold marked on each bar.',
+          [1440, 1314],
+        ),
+      ],
+      verification: [
+        'At commit ab296eb8 (24 December 2026) all five CI jobs passed, on Linux, Windows and macOS.',
+        'The Linux backend job ran 1,158 tests (3 skipped) against real PostgreSQL, with 94% line coverage. There were also 79 frontend unit tests and 20 Playwright and axe browser tests.',
+        'On held-out synthetic data the forecast error (WAPE) was 0.138.',
+        'These are the author’s own checks, not an independent or clinical review.',
+      ],
+      limitations: [
+        'Synthetic data only. Real-world performance is unverified, and no clinical validation or regulatory compliance is claimed.',
+        'Stockout alerts have low precision when stockouts are rare, and intervals under-cover some categories.',
+        'The assistant is experimental. With the measured local model, 69.1% to 77.5% of synthetic development cases were answered correctly, which is too low to be a default feature.',
+        'Single machine, loopback only: no TLS and no production deployment.',
+      ],
+    },
+  },
+  {
+    slug: 'music-city-jersey',
+    name: 'Music City Jersey',
+    area: 'Business systems and financial integrity',
+    accent: 'music-city-jersey',
+    summary:
+      'A private business-management application for a jersey resale business, covering inventory, orders, sales and finances. The code is not public, so this page describes the engineering.',
+    highlights: [
+      'Inventory, sales, preorders and supplier orders',
+      'Money held as whole cents; duplicate submissions rejected',
+      'Permissions enforced in the API and the database',
+      'Encrypted backups with a tested restore',
+    ],
+    stack: ['TypeScript', 'React', 'Node.js', 'Fastify', 'PostgreSQL'],
+    study: {
+      overview:
+        'Music City Jersey is a private, multi-user web application for running a small jersey business. The repository is private and no screenshots or business data are shown.',
+      problem:
+        'A small business that tracks stock and money in spreadsheets can sell the same item twice, record a payment twice or lose track of what an item cost. The records need to stay correct when two people work at once or a request is retried.',
+      capabilities: [
+        'Track a jersey catalogue and stock that is on hand, reserved, incoming or damaged.',
+        'Record sales, partial payments, refunds and returns.',
+        'Manage preorders and supplier orders, including partial receipts.',
+        'Generate supplier spreadsheets with embedded pictures and without customer data.',
+        'Report revenue, cost of goods, expenses and cash flow.',
+        'Import spreadsheets with preview and validation, and take scheduled encrypted backups.',
+      ],
+      technology: [
+        { group: 'Frontend', items: 'React, TypeScript, Vite, Tailwind CSS' },
+        { group: 'Backend', items: 'Node.js, Fastify, Zod' },
+        { group: 'Data', items: 'PostgreSQL with row-level security' },
+        { group: 'Quality and delivery', items: 'Vitest, Playwright, axe, GitHub Actions' },
+      ],
+      architecture: [
+        { title: 'Web application', body: 'A responsive React client for desktop and phone.' },
+        { title: 'API', body: 'Validates every request, checks the signed-in partner’s permissions and serves uploads only to authorised users.' },
+        { title: 'PostgreSQL', body: 'Holds the authoritative records, with constraints and row-level security under a limited database role.' },
+        { title: 'Encrypted backups', body: 'Scheduled backups are encrypted, and a restore is verified by a drill.' },
+      ],
+      decisions: [
+        {
+          title: 'Make overselling impossible in the database',
+          body: 'Stock changes are conditional updates backed by check constraints, so two sales arriving together cannot both take the last item.',
+        },
+        {
+          title: 'Make retries safe',
+          body: 'Sales, payments, receipts and imports carry an idempotency key, so a request repeated after a lost response is not applied twice.',
+        },
+        {
+          title: 'Never use floating point for money',
+          body: 'Amounts are whole cents, and finalised records are corrected with refunds, returns and adjustments instead of edits.',
+        },
+      ],
+      screenshots: [],
+      verification: [
+        'As of 23 December 2026, the integrated run on main recorded 891 tests passed and 4 skipped, and the backup drill passed all 43 checks.',
+        'CI passed on each merged change in that round, including browser journeys with axe checks.',
+        'These are the author’s own checks on synthetic data, not an independent audit.',
+      ],
+      limitations: [
+        'Not deployed. It has not been through real-data use, physical-phone testing or formal acceptance.',
+        'It is not certified accounting, tax or compliance software.',
+        'Later work that is not yet merged is not described here.',
+      ],
+    },
+  },
   {
     slug: 'medibridge',
     name: 'MediBridge',
