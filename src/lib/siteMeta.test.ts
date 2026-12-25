@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { injectSiteMeta, resolveSiteUrl } from './siteMeta'
+import { injectSiteMeta, resolveSiteUrl, robotsTxt, sitemapXml } from './siteMeta'
 
 const html = '<html><head><title>x</title></head><body></body></html>'
 
@@ -47,5 +47,18 @@ describe('injectSiteMeta', () => {
   it('does not duplicate an existing canonical link', () => {
     const has = html.replace('</head>', '<link rel="canonical" href="https://a.b/" /></head>')
     expect(injectSiteMeta(has, 'https://example.com', '/index.html')).toBe(has)
+  })
+})
+
+describe('robots.txt and sitemap', () => {
+  it('names a sitemap only when the site address is known', () => {
+    expect(robotsTxt(undefined)).toBe('User-agent: *\nAllow: /\n')
+    expect(robotsTxt('https://example.com')).toContain('Sitemap: https://example.com/sitemap.xml')
+  })
+
+  it('lists every page by its folder address', () => {
+    const xml = sitemapXml('https://example.com', ['index.html', 'projects/medibridge/index.html'])
+    expect(xml).toContain('<loc>https://example.com/</loc>')
+    expect(xml).toContain('<loc>https://example.com/projects/medibridge/</loc>')
   })
 })
