@@ -71,9 +71,4 @@ export const education: EducationEntry[] = [
     date: 'May 2026',
     status: 'Completed',
   },
-  {
-    credential: 'Graduate studies',
-    date: 'Spring 2027',
-    status: 'Planned',
-  },
 ]

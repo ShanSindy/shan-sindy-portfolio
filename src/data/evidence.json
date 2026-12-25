@@ -3,10 +3,10 @@
     "status": "Prototype on synthetic data",
     "visibility": "public",
     "repository": "ShanSindy/pharmacortex",
-    "commit": "ab296eb8",
+    "commit": "6f0dd4f0",
     "checkedOn": "2026-12-25",
-    "source": "CI run 51701552515; README and docs/forecasting.md",
-    "figures": ["ab296eb8", "24 December 2026", "1,158", "3 skipped", "94%", "79 frontend", "20 Playwright", "0.138", "about 14%", "1 in 4–5", "69.1%", "77.5%"]
+    "source": "CI run 51748542465; README and docs/forecasting.md",
+    "figures": ["6f0dd4f0", "25 December 2026", "1,181", "3 skipped", "95%", "81 frontend", "20 Playwright", "0.138", "about 14%", "1 in 4–5", "69.1%", "77.5%"]
   },
   "music-city-jersey": {
     "status": "Private application, not deployed",

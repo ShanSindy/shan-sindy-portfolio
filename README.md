@@ -169,6 +169,8 @@ build, long-lived caching for hashed assets and basic security headers.
 
 ### Before going live
 
+Follow [docs/deployment-checklist.md](docs/deployment-checklist.md).
+
 - The canonical link, `og:url` and `og:image` (`public/og-image.jpg`) are added
   to every page at build time from
   `SITE_URL` or, on Vercel, `VERCEL_PROJECT_PRODUCTION_URL` (`src/lib/siteMeta.ts`).
