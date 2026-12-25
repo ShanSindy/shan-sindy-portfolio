@@ -175,6 +175,7 @@ export const projects: Project[] = [
       ],
       verification: [
         'Automated pytest and Vitest suites run in GitHub Actions on pull requests and on main, with linting and dependency audits.',
+        'At commit 37f1da6 (10 December 2026) CI ran 3,622 automated tests: 2,570 backend (3 skipped) and 1,052 frontend. Backend line and branch coverage was 96.9%, measured across the application and safety code.',
         'Backend tests run against a real PostgreSQL service.',
         'The Docker Compose setup was verified from a fresh start on Windows with a synthetic database.',
       ],
@@ -276,6 +277,8 @@ export const projects: Project[] = [
         'It loaded about 1.08 million rows, rejected all 1,199 injected defects, and a repeat run duplicated nothing.',
         'A backup was restored into a separate environment and verified.',
         'After the computer slept during a run, Airflow retried and recovered with no manual step.',
+        'The test suite has 203 tests at 97% coverage, and the pipeline reconciles 10 totals between source and warehouse.',
+        'Incremental build time fell from 17.2 s to 11.8 s on the 3.86-million-row profile (median of three runs).',
         'These checks were run by the author; they are not an independent review.',
       ],
       limitations: [
