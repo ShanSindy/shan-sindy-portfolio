@@ -187,8 +187,8 @@ export const projects: Project[] = [
         ),
       ],
       verification: [
-        'At commit ab296eb8 (24 December 2026) all five CI jobs passed, on Linux, Windows and macOS.',
-        'The Linux backend job ran 1,158 tests (3 skipped) against real PostgreSQL, with 94% line coverage. There were also 79 frontend unit tests and 20 Playwright and axe browser tests.',
+        'At commit 6f0dd4f0 (25 December 2026) all five CI jobs passed, on Linux, Windows and macOS.',
+        'The Linux backend job ran 1,181 tests (3 skipped) against real PostgreSQL, with 95% line coverage. There were also 81 frontend unit tests and 20 Playwright and axe browser tests.',
         'On held-out synthetic data the seven-day forecast error (WAPE) was 0.138, meaning total absolute error was about 14% of demand.',
         'These are the author’s own checks, not an independent or clinical review.',
       ],

@@ -39,7 +39,7 @@ export const profile = {
   facts: [
     { label: 'Now', value: 'Pharmacy Technician, Vanderbilt University Medical Center' },
     { label: 'Education', value: 'B.S. Computer Science, MTSU, May 2026' },
-    { label: 'Next', value: 'Graduate studies planned — Spring 2027' },
+    { label: 'Focus', value: 'Software, data and healthcare technology' },
     { label: 'Recognition', value: 'Pharmacy Credo Award, October 2026' },
   ],
 
