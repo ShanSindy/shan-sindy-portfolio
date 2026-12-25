@@ -1,11 +1,19 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { injectSiteMeta, resolveSiteUrl } from './src/lib/siteMeta.js'
+
+// Adds canonical and og:url when SITE_URL or Vercel's production URL is set.
+const siteMeta = (): Plugin => ({
+  name: 'site-meta',
+  apply: 'build',
+  transformIndexHtml: (html, ctx) => injectSiteMeta(html, resolveSiteUrl(process.env), ctx.path),
+})
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), siteMeta()],
   // One HTML page per case study, so each has its own address and metadata.
   build: {
     rollupOptions: {
