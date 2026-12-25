@@ -1,0 +1,37 @@
+{
+  "pharmacortex": {
+    "status": "Prototype on synthetic data",
+    "visibility": "public",
+    "repository": "ShanSindy/pharmacortex",
+    "commit": "ab296eb8",
+    "checkedOn": "2026-12-25",
+    "source": "CI run 51701552515; README and docs/forecasting.md",
+    "figures": ["ab296eb8", "24 December 2026", "1,158", "3 skipped", "94%", "79 frontend", "20 Playwright", "0.138", "69.1%", "77.5%"]
+  },
+  "music-city-jersey": {
+    "status": "Private application, not deployed",
+    "visibility": "private",
+    "commit": "f0328f9",
+    "checkedOn": "2026-12-25",
+    "source": "CI run on main; repository documentation",
+    "figures": ["f0328f9", "23 December 2026", "1,118", "4 skipped", "41 browser", "6 skipped", "43"]
+  },
+  "medibridge": {
+    "status": "Local demonstration on synthetic data",
+    "visibility": "public",
+    "repository": "ShanSindy/medibridge-healthcare-platform",
+    "commit": "37f1da6",
+    "checkedOn": "2026-12-11",
+    "source": "CI run 48519733403; repository documentation",
+    "figures": ["37f1da6", "10 December 2026", "3,622", "2,570", "3 skipped", "1,052", "96.9%"]
+  },
+  "dataflowfoundry": {
+    "status": "Single-machine batch platform on synthetic data",
+    "visibility": "public",
+    "repository": "ShanSindy/dataflowfoundry",
+    "commit": "0aa305f",
+    "checkedOn": "2026-12-11",
+    "source": "Repository documentation (performance.md, security.md)",
+    "figures": ["25 checks", "11 December 2026", "1.08 million", "1,199", "203 tests", "97%", "10 totals", "17.2 s", "11.8 s", "3.86-million", "3.86 million rows", "17.2 to 11.8 seconds"]
+  }
+}
