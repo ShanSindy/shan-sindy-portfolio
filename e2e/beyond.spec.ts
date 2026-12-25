@@ -31,7 +31,7 @@ test.describe('About and skills', () => {
     await openHome(page)
     const about = page.getByRole('region', { name: 'A little about me' })
     await expect(about).toContainText(
-      'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.',
+      'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University based in Nashville, Tennessee.',
     )
     const order = await page.evaluate(() =>
       ['top', 'about', 'projects', 'skills', 'experience', 'github', 'beyond', 'contact'].map(

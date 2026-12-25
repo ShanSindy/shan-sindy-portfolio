@@ -29,9 +29,10 @@ export const profile = {
     label: 'About',
     heading: 'A little about me',
     paragraphs: [
-      'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.',
-      'My interests span software development, data engineering, applied AI and healthcare technology. I work as a pharmacy technician and use Epic Willow every shift. Before that I was a team lead in parking operations, auditing transactions and reconciling them against payment reports.',
-      'My projects deal with similar concerns: totals that reconcile, requests that are safe to retry, and decisions left to a person.',
+      'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University based in Nashville, Tennessee.',
+      'My interests include software engineering, data engineering, applied AI and healthcare technology. Through my experience at Vanderbilt University Medical Center, I’ve developed a firsthand understanding of healthcare operations, clinical systems and the importance of reliable technology.',
+      'I build applications that address practical problems, with an emphasis on system architecture, data integrity, security, automation and reliability. My projects span healthcare integration, pharmacy operational intelligence, data engineering and business management systems.',
+      'I’m interested in opportunities where I can contribute to meaningful technology solutions while continuing to grow as an engineer.',
     ],
   },
 
