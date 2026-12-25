@@ -8,7 +8,7 @@ describe('About', () => {
     const section = screen.getByRole('region', { name: 'A little about me' })
     expect(section).toHaveTextContent('I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.')
     expect(section).toHaveTextContent('software development, data engineering, applied AI and healthcare technology')
-    expect(section).toHaveTextContent('hands-on projects')
+    expect(section).toHaveTextContent('totals that reconcile')
   })
 
   it('has no hobby, club or achievement claims', () => {

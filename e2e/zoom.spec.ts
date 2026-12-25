@@ -295,3 +295,14 @@ test.describe('zoom controls', () => {
     })
   }
 })
+
+test('the zoom controls scroll underneath the sticky header, not over it', async ({ page }) => {
+  await openGlobe(page)
+  const controls = page.getByRole('group', { name: 'Globe zoom controls' })
+  await controls.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - 10, behavior: 'instant' }))
+  const onTop = await controls.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    return document.elementFromPoint(box.x + box.width / 2, 30)?.closest('header') !== null
+  })
+  expect(onTop).toBe(true)
+})

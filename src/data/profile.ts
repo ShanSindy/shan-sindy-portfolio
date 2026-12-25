@@ -18,7 +18,7 @@ export const profile = {
     /** Positioning line; the last part is rendered in the accent colour. */
     positioning: ['Software &', 'Data Engineering'],
     intro:
-      'Building reliable software and data solutions, with a particular interest in healthcare technology.',
+      'I build backend services, data pipelines and healthcare software with Python, TypeScript and PostgreSQL. I work as a pharmacy technician and am looking for my first professional role in technology.',
   },
 
   /**
@@ -30,8 +30,8 @@ export const profile = {
     heading: 'A little about me',
     paragraphs: [
       'I’m Shan Sindy, a computer science graduate from Middle Tennessee State University, based in Nashville, Tennessee.',
-      'My interests span software development, data engineering, applied AI and healthcare technology. With a background in both computer science and healthcare, I’m particularly interested in how technology can improve the way people work and how organizations use information.',
-      'I’m continuing to develop my technical skills through hands-on projects, exploring new technologies and building practical solutions to real-world problems.',
+      'My interests span software development, data engineering, applied AI and healthcare technology. I work as a pharmacy technician and use Epic Willow every shift. Before that I was a team lead in parking operations, auditing transactions and reconciling them against payment reports.',
+      'My projects deal with similar concerns: totals that reconcile, requests that are safe to retry, and decisions left to a person.',
     ],
   },
 

@@ -49,7 +49,7 @@ function StatTile({
 }: TileProps) {
   return (
     <div className="min-w-0 p-2.5 min-[380px]:p-3 sm:p-4">
-      <dt className="font-mono text-[11px] leading-4 tracking-[0.08em] text-muted uppercase">
+      <dt className="min-h-8 font-mono text-[11px] leading-4 sm:min-h-0 tracking-[0.08em] text-muted uppercase">
         {shortLabel ? (
           <>
             <span aria-hidden="true" className="sm:hidden">

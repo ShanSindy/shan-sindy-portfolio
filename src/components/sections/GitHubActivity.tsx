@@ -274,13 +274,13 @@ export function GitHubActivity() {
       id="github"
       label="Elsewhere"
       heading="On GitHub"
-      intro="Public source code for my projects and this site, with recent activity."
+      intro="Public source code for three of the four projects and this site, with recent activity."
     >
       <div ref={ref}>
         <p role="status" className="sr-only">
           {activityStatus(contributions, repos)}
         </p>
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
           <Reveal className="lg:col-span-4">
             <ProfileCard />
           </Reveal>
