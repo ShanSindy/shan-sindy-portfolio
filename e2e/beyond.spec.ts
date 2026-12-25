@@ -48,13 +48,14 @@ test.describe('About and skills', () => {
     await expect(nav.getByRole('link')).toHaveText(['About', 'Projects', 'Skills', 'Experience', 'Contact'])
   })
 
-  test('skills are five readable groups with no badges or proficiency claims', async ({ page }) => {
+  test('skills are six readable groups with no badges or proficiency claims', async ({ page }) => {
     await openHome(page)
     const skills = page.locator('#skills')
     await expect(skills.getByRole('heading', { level: 3 })).toHaveText([
       'Programming',
       'Software development',
       'Data engineering',
+      'AI and machine learning',
       'Healthcare technology',
       'Supporting development tools',
     ])

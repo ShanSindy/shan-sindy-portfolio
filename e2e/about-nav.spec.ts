@@ -8,7 +8,7 @@ import { expect, openHome, test } from './fixtures'
  * browser's history, and with or without reduced motion.
  */
 
-const caseStudies = ['/projects/medibridge/', '/projects/dataflowfoundry/']
+const caseStudies = ['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'].map((s) => `/projects/${s}/`)
 
 const desktopAbout = (page: Page) =>
   page.getByRole('banner').getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'About' })

@@ -7,8 +7,13 @@ import { expect, openHome, test } from './fixtures'
  * themes, no sideways overflow on narrow screens, and every screenshot loads.
  */
 
-const slugs = ['medibridge', 'dataflowfoundry'] as const
-const names = { medibridge: 'MediBridge', dataflowfoundry: 'DataFlowFoundry' }
+const slugs = ['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'] as const
+const names = {
+  pharmacortex: 'PharmaCortex',
+  'music-city-jersey': 'Music City Jersey',
+  medibridge: 'MediBridge',
+  dataflowfoundry: 'DataFlowFoundry',
+}
 
 const axe = async (page: Page, label: string) => {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -51,7 +56,14 @@ for (const slug of slugs) {
     await page.goto(`/projects/${slug}/`)
     await expect(page.getByRole('heading', { level: 1, name: names[slug] })).toBeVisible()
     await expect(page).toHaveTitle(new RegExp(`${names[slug]} case study`))
-    await expectImagesLoad(page)
+    if (slug === 'music-city-jersey') {
+      // Private project: a diagram instead of screenshots, and no code link.
+      await expect(page.getByRole('list', { name: `${names[slug]} architecture` })).toBeVisible()
+      await expect(page.locator('main img')).toHaveCount(0)
+      await expect(page.getByRole('link', { name: /view the code/i })).toHaveCount(0)
+    } else {
+      await expectImagesLoad(page)
+    }
     // The declared size reserves each image's space, so it must match the file's shape.
     const distorted = await page.locator('main img').evaluateAll((images: HTMLImageElement[]) =>
       images

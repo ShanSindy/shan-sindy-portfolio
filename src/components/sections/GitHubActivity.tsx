@@ -274,7 +274,7 @@ export function GitHubActivity() {
       id="github"
       label="Elsewhere"
       heading="On GitHub"
-      intro="Source code for both projects and this site, with recent activity."
+      intro="Public source code for my projects and this site, with recent activity."
     >
       <div ref={ref}>
         <p role="status" className="sr-only">
