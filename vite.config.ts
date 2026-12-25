@@ -2,13 +2,23 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { injectSiteMeta, resolveSiteUrl } from './src/lib/siteMeta.js'
+import { injectSiteMeta, resolveSiteUrl, robotsTxt, sitemapXml } from './src/lib/siteMeta.js'
 
-// Adds canonical, og:url and og:image when SITE_URL or Vercel's production URL is set.
+const pages = [
+  'index.html',
+  ...['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'].map((s) => `projects/${s}/index.html`),
+]
+
+// Adds canonical, og:url, og:image and a sitemap when SITE_URL or Vercel's production URL is set.
 const siteMeta = (): Plugin => ({
   name: 'site-meta',
   apply: 'build',
   transformIndexHtml: (html, ctx) => injectSiteMeta(html, resolveSiteUrl(process.env), ctx.path),
+  generateBundle() {
+    const siteUrl = resolveSiteUrl(process.env)
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(siteUrl) })
+    if (siteUrl) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(siteUrl, pages) })
+  },
 })
 
 // https://vite.dev/config/
@@ -17,10 +27,7 @@ export default defineConfig({
   // One HTML page per case study, so each has its own address and metadata.
   build: {
     rollupOptions: {
-      input: [
-        'index.html',
-        ...['pharmacortex', 'music-city-jersey', 'medibridge', 'dataflowfoundry'].map((s) => `projects/${s}/index.html`),
-      ],
+      input: pages,
     },
   },
   // Tests (Vitest), in two projects: the data and calculation modules run in

@@ -173,7 +173,10 @@ build, long-lived caching for hashed assets and basic security headers.
   to every page at build time from
   `SITE_URL` or, on Vercel, `VERCEL_PROJECT_PRODUCTION_URL` (`src/lib/siteMeta.ts`).
   Without either, they are left out rather than guessed.
-- Add a `Sitemap:` line to `public/robots.txt` if you add a sitemap.
+- `robots.txt` is generated at build time; with a site address it also names a
+  generated `sitemap.xml`.
+- `vercel.json` sets a content security policy. If the inline theme script
+  changes, update its hash there (`securityPolicy.test.ts` fails until you do).
 
 ## Contributing
 
