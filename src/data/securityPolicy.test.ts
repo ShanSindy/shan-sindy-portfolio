@@ -17,4 +17,12 @@ describe('content security policy', () => {
   it.each([homeHtml, pcHtml, mcjHtml, mbHtml, dffHtml])('allows each page’s inline theme script', async (html) => {
     expect(config).toContain(`'sha256-${await hashOf(html)}'`)
   })
+
+  it('is not sent with the résumé PDF, which the browser’s viewer must be able to open', () => {
+    const rules: { source: string; headers: { key: string }[] }[] = JSON.parse(config).headers
+    const rule = rules.find((r) => r.headers.some((h) => h.key === 'Content-Security-Policy'))!
+    const matches = (path: string) => new RegExp(`^${rule.source}$`).test(path)
+    expect(matches('/projects/medibridge/')).toBe(true)
+    expect(matches('/Shan_Sindy_Resume.pdf')).toBe(false)
+  })
 })
