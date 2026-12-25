@@ -169,10 +169,10 @@ build, long-lived caching for hashed assets and basic security headers.
 
 ### Before going live
 
-- The canonical link and `og:url` are added to every page at build time from
+- The canonical link, `og:url` and `og:image` (`public/og-image.jpg`) are added
+  to every page at build time from
   `SITE_URL` or, on Vercel, `VERCEL_PROJECT_PRODUCTION_URL` (`src/lib/siteMeta.ts`).
   Without either, they are left out rather than guessed.
-- Still to add: an `og:image` (1200×630 PNG in `public/`) referenced by absolute URL.
 - Add a `Sitemap:` line to `public/robots.txt` if you add a sitemap.
 
 ## Contributing
