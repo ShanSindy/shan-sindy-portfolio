@@ -8,7 +8,7 @@ export function Skills() {
       id="skills"
       label="Toolkit"
       heading="Technical skills"
-      intro="Tools and techniques I have used in coursework, at work and in the two featured projects."
+      intro="Tools and techniques I have used in coursework, at work and in the featured projects."
     >
       <Reveal>
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

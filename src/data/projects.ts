@@ -187,7 +187,7 @@ export const projects: Project[] = [
       verification: [
         'At commit ab296eb8 (24 December 2026) all five CI jobs passed, on Linux, Windows and macOS.',
         'The Linux backend job ran 1,158 tests (3 skipped) against real PostgreSQL, with 94% line coverage. There were also 79 frontend unit tests and 20 Playwright and axe browser tests.',
-        'On held-out synthetic data the forecast error (WAPE) was 0.138.',
+        'On held-out synthetic data the seven-day forecast error (WAPE) was 0.138.',
         'These are the author’s own checks, not an independent or clinical review.',
       ],
       limitations: [
@@ -207,7 +207,7 @@ export const projects: Project[] = [
       'A private business-management application for a jersey resale business, covering inventory, orders, sales and finances. The code is not public, so this page describes the engineering.',
     highlights: [
       'Inventory, sales, preorders and supplier orders',
-      'Money held as whole cents; duplicate submissions rejected',
+      'Money held as whole cents; repeated submissions applied only once',
       'Permissions enforced in the API and the database',
       'Encrypted backups with a tested restore',
     ],
@@ -253,14 +253,15 @@ export const projects: Project[] = [
       ],
       screenshots: [],
       verification: [
-        'As of 23 December 2026, the integrated run on main recorded 891 tests passed and 4 skipped, and the backup drill passed all 43 checks.',
-        'CI passed on each merged change in that round, including browser journeys with axe checks.',
+        'At commit f0328f9 (23 December 2026), CI on main passed 1,118 unit and database tests (4 skipped), 41 browser tests (6 skipped) and all 43 backup-drill checks.',
+        'The browser tests include user journeys with axe accessibility checks.',
         'These are the author’s own checks on synthetic data, not an independent audit.',
       ],
       limitations: [
         'Not deployed. It has not been through real-data use, physical-phone testing or formal acceptance.',
         'It is not certified accounting, tax or compliance software.',
-        'Later work that is not yet merged is not described here.',
+        'Scheduled backups are implemented and tested on synthetic data, but not yet set up for real use.',
+        'This page is a summary: some merged features, including an experimental assistant that is off by default, and all unmerged work are left out.',
       ],
     },
   },
